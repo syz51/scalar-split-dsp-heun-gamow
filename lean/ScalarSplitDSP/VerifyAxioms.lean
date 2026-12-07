@@ -1,0 +1,47 @@
+/-
+Copyright (c) 2026 Yizhe Sun. All rights reserved.
+Released under MIT license as described in the file LICENSE.
+SPDX-License-Identifier: MIT
+-/
+import Solution
+import Headline
+
+/-!
+# Axiom Audit Target (`ScalarSplitDSP.VerifyAxioms`)
+
+Prints the exact Lean 4 axiom dependencies of all 22 comparator-verified specification theorems
+and all 4 raw-Mathlib `Headline.lean` theorems. Every theorem depends strictly on the three
+standard Lean axioms `[propext, Classical.choice, Quot.sound]`.
+-/
+
+-- Shard 1: Scalar Split-DSP, Confluent & General Heun, Asymmetric Jacobi, Whittaker–Hill (16)
+#print axioms ScalarSplitDSP.sonin_polya_split_Icc_bound
+#print axioms ScalarSplitDSP.heun_frobenius_regularity_and_E0_limit
+#print axioms ScalarSplitDSP.heun_stage1_E0_le
+#print axioms ScalarSplitDSP.heun_sdsp_exterior_decay_c2
+#print axioms ScalarSplitDSP.heun_tp_ceilings_c2
+#print axioms ScalarSplitDSP.dual_sonin_polya_exterior_decay_c2
+#print axioms ScalarSplitDSP.heun_gamow_strict_increase_near_one
+#print axioms ScalarSplitDSP.slepian_ball_gpswf_exterior_decay_c2
+#print axioms ScalarSplitDSP.clifford_pswf_exterior_decay_c2
+#print axioms ScalarSplitDSP.two_center_coulomb_h2plus_exterior_decay_c2
+#print axioms ScalarSplitDSP.jacobi_stage1_E0_le
+#print axioms ScalarSplitDSP.jacobi_stage1_alpha_obstruction
+#print axioms ScalarSplitDSP.jacobi_sdsp_exterior_decay_c2
+#print axioms ScalarSplitDSP.general_heun_exterior_decay_c2
+#print axioms ScalarSplitDSP.general_heun_inter_singularity_obstruction
+#print axioms ScalarSplitDSP.whittaker_hill_sdsp_bound_c2
+
+-- Shard 2: Hyperbolic Split-DSP & Shifted Langer–I₀ Gamow Bounds (6)
+#print axioms ScalarSplitDSP.hyperbolic_sdsp_two_sided_bounds
+#print axioms ScalarSplitDSP.constant_cap_linear_bridge
+#print axioms ScalarSplitDSP.constant_cap_sturm_bridge
+#print axioms ScalarSplitDSP.gamow_langer_two_sided_c2
+#print axioms ScalarSplitDSP.gamow_langer_sharp_I0_c2
+#print axioms ScalarSplitDSP.slepian_phase_closed_form_bounds
+
+-- Five-Minute Raw-Mathlib Showcase (4)
+#print axioms ScalarSplitDSP.Headline.elementary_pswf_exterior_decay
+#print axioms ScalarSplitDSP.Headline.elementary_confluent_heun_tp_ceilings
+#print axioms ScalarSplitDSP.Headline.elementary_whittaker_hill_bound
+#print axioms ScalarSplitDSP.Headline.elementary_slepian_gamow_phase_bounds

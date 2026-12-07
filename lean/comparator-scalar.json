@@ -1,0 +1,28 @@
+{
+  "challenge_module": "StatementScalar",
+  "solution_module": "SolutionScalar",
+  "theorem_names": [
+    "ScalarSplitDSP.sonin_polya_split_Icc_bound",
+    "ScalarSplitDSP.heun_frobenius_regularity_and_E0_limit",
+    "ScalarSplitDSP.heun_stage1_E0_le",
+    "ScalarSplitDSP.heun_sdsp_exterior_decay_c2",
+    "ScalarSplitDSP.heun_tp_ceilings_c2",
+    "ScalarSplitDSP.dual_sonin_polya_exterior_decay_c2",
+    "ScalarSplitDSP.heun_gamow_strict_increase_near_one",
+    "ScalarSplitDSP.slepian_ball_gpswf_exterior_decay_c2",
+    "ScalarSplitDSP.clifford_pswf_exterior_decay_c2",
+    "ScalarSplitDSP.two_center_coulomb_h2plus_exterior_decay_c2",
+    "ScalarSplitDSP.jacobi_stage1_E0_le",
+    "ScalarSplitDSP.jacobi_stage1_alpha_obstruction",
+    "ScalarSplitDSP.jacobi_sdsp_exterior_decay_c2",
+    "ScalarSplitDSP.general_heun_exterior_decay_c2",
+    "ScalarSplitDSP.general_heun_inter_singularity_obstruction",
+    "ScalarSplitDSP.whittaker_hill_sdsp_bound_c2"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

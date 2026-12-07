@@ -1,0 +1,18 @@
+{
+  "challenge_module": "StatementGamow",
+  "solution_module": "SolutionGamow",
+  "theorem_names": [
+    "ScalarSplitDSP.hyperbolic_sdsp_two_sided_bounds",
+    "ScalarSplitDSP.constant_cap_linear_bridge",
+    "ScalarSplitDSP.constant_cap_sturm_bridge",
+    "ScalarSplitDSP.gamow_langer_two_sided_c2",
+    "ScalarSplitDSP.gamow_langer_sharp_I0_c2",
+    "ScalarSplitDSP.slepian_phase_closed_form_bounds"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

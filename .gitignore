@@ -1,0 +1,22 @@
+# Lean 4 build artifacts
+lean/.lake/
+
+# Python virtual environments & caches
+scripts/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# LaTeX intermediates
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+
+# OS / Editor files
+.DS_Store
+*.swp

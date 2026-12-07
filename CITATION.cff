@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+title: "Scalar Split-Potential Dual Sonin–Pólya Theory: Confluent and General Heun Exterior Decay and Two-Sided Shifted Langer–I₀ Gamow Tunneling Bounds"
+message: "If you use this manuscript, Lean 4 formalization, or verification suite, please cite it as below."
+type: software
+authors:
+  - family-names: Sun
+    given-names: Yizhe
+    email: syzroy@gmail.com
+    orcid: "https://orcid.org/0009-0005-6505-5461"
+repository-code: "https://github.com/syz51/scalar-split-dsp-heun-gamow"
+url: "https://github.com/syz51/scalar-split-dsp-heun-gamow"
+license: MIT
+version: 1.0.0
+date-released: "2026-12-08"
+keywords:
+  - Sonin-Polya theorem
+  - prolate spheroidal wave functions
+  - confluent Heun equation
+  - general Heun equation
+  - asymmetric Jacobi GPSWF
+  - Whittaker-Hill equation
+  - Langer-Bessel Gamow tunneling
+  - Lean 4
+  - formal verification
+abstract: >-
+  The classical Sonin–Pólya theorem yields pointwise amplitude envelopes for
+  w'' + P(t)w = 0 only when P is monotone. We introduce a quadrature-free
+  algebraic integrating factor, Split-Potential Dual Sonin–Pólya (Split-DSP):
+  for any decomposition P = P₋ + P₊ with P₋' ≤ 0 ≤ P₊', P₋ ≥ Λ, and P₊ + Λ
+  positive, the weighted dual energy ((P₊(t₀)+Λ)/(P₊(t)+Λ))(P w² + (w')²) is
+  nonincreasing. Applied to a four-parameter confluent Heun-type equation on
+  [1, ∞), a two-stage energy stitch yields explicit exterior decay, universal
+  turning-point ceilings 2/√(σ c) (simple) and 3 c^(−1/3) (double), and
+  specializations to 1D PSWFs, ball Slepian GPSWFs, Clifford PSWFs, and
+  two-center Coulomb H₂⁺. We further prove asymmetric Jacobi GPSWF decay with a
+  sharp bulk Stage-1 monotonicity threshold at α = −1/2, explicit non-asymptotic
+  exterior constants for the six-parameter General Heun equation via s = log x,
+  and bounded-domain Whittaker–Hill envelopes. In classically forbidden zones,
+  we prove two-sided hyperbolic Split-DSP, constant-cap Sturm bridges, a
+  two-sided Shifted Langer–I₀ Gamow bracket, a conditional unweighted I₀(Φ)
+  lower bound under θ g² + 2 g g' ≤ 0, and upgraded closed-form Slepian phase
+  bounds with exact large-t* order (upper ratio tending to 1). Every numbered
+  theorem, proposition, and corollary (plus Remark 6) is formally verified
+  end-to-end from Mathlib in Lean 4 alongside a 60-digit FLINT/SymPy
+  cross-check suite.

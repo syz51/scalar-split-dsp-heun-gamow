@@ -1,0 +1,826 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=0.95in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Scalar Split-Potential Dual Sonin-Polya Theory: Confluent and General Heun Exterior Decay and Two-Sided Shifted Langer-I0 Gamow Tunneling Bounds},
+  pdfauthor={Yizhe Sun},
+  pdfsubject={Sonin-Polya theorem, prolate spheroidal wave functions, confluent Heun equation, general Heun equation, asymmetric Jacobi GPSWF, Whittaker-Hill equation, Langer-Bessel Gamow tunneling, Lean 4 formal verification},
+]{hyperref}
+\emergencystretch=3em
+\hbadness=10000
+\raggedbottom
+\newcommand{\code}[1]{{\normalfont\small\texttt{#1}}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+
+\title[Scalar Split-Potential Dual Sonin--P{\'o}lya, Heun Decay \& Gamow Bounds]{Scalar Split-Potential Dual Sonin--P{\'o}lya Theory: Confluent and General Heun Exterior Decay and Two-Sided Shifted Langer--$I_0$ Gamow Tunneling Bounds}
+
+\author{Yizhe Sun}
+\email{syzroy@gmail.com}
+\date{December 8, 2026}
+
+\thanks{Repository: \url{https://github.com/syz51/scalar-split-dsp-heun-gamow}.}
+
+\makeatletter
+\g@addto@macro\@setauthors{%
+  \vspace{-0.3em}%
+  \begin{center}\normalfont\footnotesize\href{mailto:syzroy@gmail.com}{\texttt{syzroy@gmail.com}}\end{center}%
+  \vspace{-0.2em}%
+}
+\makeatother
+
+\subjclass[2020]{Primary 34C10, 34L40; Secondary 33E30, 34E20, 33C10, 68V20}
+\keywords{Sonin--P{\'o}lya theorem, prolate spheroidal wave functions, confluent Heun equation, general Heun equation, asymmetric Jacobi GPSWF, Whittaker--Hill equation, Langer--Bessel Gamow tunneling, Lean~4 formal verification}
+
+\begin{document}
+
+\begin{abstract}
+The classical Sonin--P{\'o}lya theorem bounds $w'' + P(t)w = 0$ only when $P$ is monotone.
+We introduce a quadrature-free algebraic integrating factor, \emph{Split-Potential Dual Sonin--P{\'o}lya} (Split-DSP): for any split $P = P_- + P_+$ with $P_-' \le 0 \le P_+'$, $P_- \ge \Lambda$, and $P_+ + \Lambda > 0$, $\frac{P_+(t_0)+\Lambda}{P_+(t)+\Lambda}(P w^2 + (w')^2)$ is nonincreasing, trading tightness against bounded-variation Gronwall factors for closed-form algebraic envelopes.
+For a four-parameter confluent Heun-type equation on $[1,\infty)$, a two-stage stitch yields explicit exterior decay, universal turning-point ceilings $2/\sqrt{\sigma c}$ (simple) and $3c^{-1/3}$ (double), a $\Delta < 0$ instability obstruction, and specializations to 1D PSWFs (uniform $2.116/t$ for $c, t \ge 2$), ball Slepian GPSWFs, Clifford PSWFs, and two-center Coulomb $H_2^+$.
+We also establish asymmetric Jacobi GPSWF decay with a sharp bulk Stage-1 threshold at $\alpha = -\frac{1}{2}$, explicit non-asymptotic exterior constants for the General Heun equation via $s = \log x$, and Whittaker--Hill envelopes.
+In forbidden zones $Q = -R < 0$, we prove two-sided hyperbolic Split-DSP, constant-cap Sturm bridges, a Shifted Langer--$I_0$ bracket, a conditional $I_0(\Phi)$ lower bound under $\theta g^2 + 2 g g' \le 0$, and Slepian phase bounds with exact $O(c t_* \ln(2 t_*))$ large-$t_*$ order (upper ratio $\to 1$).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+The classical Sonin--P{\'o}lya theorem~\cite[Theorem~7.31.1]{Szego1975} provides an elementary non-asymptotic envelope for second-order scalar differential equations $w'' + P(t) w = 0$ with $P(t) > 0$: the modified energy $E(t) = w(t)^2 + w'(t)^2/P(t)$ satisfies $E'(t) = -(P'(t)/P(t)^2) w'(t)^2$ and is nonincreasing whenever $P' \ge 0$, whereas the dual energy $F(t) = P(t) w(t)^2 + w'(t)^2$ satisfies $F'(t) = P'(t) w(t)^2$ and is nonincreasing whenever $P' \le 0$.
+In special-function theory and mathematical physics, however, this monotone dichotomy breaks down in two ubiquitous settings:
+\begin{enumerate}
+  \item \emph{Non-monotone multi-term potentials:} Sturm--Liouville equations of confluent Heun-type, asymmetric Jacobi, General Heun, and Whittaker--Hill type~\cite{Ronveaux1995,Maier2007,KarouiSouabni2016} transform under Liouville normalization into potentials $P(t) = P_-(t) + P_+(t)$ combining decreasing terms ($P_-' \le 0$) and increasing terms ($P_+' \ge 0$), so neither $E$ nor $F$ is monotone.
+  \item \emph{Classically forbidden Gamow tunneling zones:} Beyond the critical turning-point threshold ($\Delta = Q(1) < 0$), solutions of $((t^2-1)\psi')' + Q(t)\psi = 0$ grow exponentially across the tunneling interval $[1, t_*]$ before oscillating for $t > t_*$; pointwise control requires hyperbolic energy factors and Bessel-$I_0$ comparison envelopes together with closed-form phase estimates~\cite{Olver1997,Dunster2017}.
+\end{enumerate}
+
+The purpose of this paper is to treat both settings in a unified, elementary, and completely non-asymptotic framework centered on \emph{Split-Potential Dual Sonin--P{\'o}lya} (Split-DSP) integrating factors and Sturm--Wronskian comparison.
+The core scalar mechanism is an explicit, quadrature-free algebraic integrating factor: given $P = P_- + P_+$ with $P_-' \le 0 \le P_+'$, a lower floor $P_-(t) \ge \Lambda$, and $P_+(t) + \Lambda > 0$, dividing the dual energy $F = P w^2 + (w')^2$ by $P_+(t) + \Lambda$ cancels the upward drift $P_+' w^2$ algebraically:
+\[
+  \frac{d}{dt}\!\left(\frac{F(t)}{P_+(t) + \Lambda}\right)
+  = \frac{(P_+(t)+\Lambda)P_-'(t)w(t)^2 - P_+'(t)\big((P_-(t)-\Lambda)w(t)^2 + w'(t)^2\big)}{(P_+(t)+\Lambda)^2} \le 0.
+\]
+Classical bounded-variation Sonin--P{\'o}lya--Gronwall bounds weight $F$ by $\exp\big(-\int_{t_0}^t (P')_+/P\,ds\big)$, which can be numerically tighter when computable; Split-DSP trades that tightness for a closed-form algebraic envelope that requires zero quadrature and remains uniform across coalescing turning points.
+
+In Section~\ref{sec:confluent}, we apply Split-DSP to the four-parameter confluent Heun-type equation
+\[
+  \frac{d}{dt}\!\big((t^2-1)\psi'(t)\big) + \left(c^2 t^2 + \gamma t - \chi + \frac{\kappa}{t^2}\right)\psi(t) = 0 \qquad (t \ge 1).
+\]
+By singularity classification~\cite{Ronveaux1995}, this equation is a standard confluent Heun equation when $\kappa = 0$ (two finite regular singular points $t = \pm 1$ plus an irregular singular point at $\infty$, covering 1D PSWFs and two-center Coulomb $H_2^+$), reduces via $u = t^2$ and a gauge factor $\psi(t) = u^r y(u)$ ($r^2 - \frac{1}{2}r - \frac{\kappa}{4} = 0$) to a singly reduced confluent Heun equation when $\gamma = 0$ (covering $d$-dimensional ball Slepian GPSWFs and Clifford PSWFs), and defines a three-finite-regular-singular-point confluent Heun-type extension (regular singular points $t = -1, 0, 1$ plus $\infty$, with indicial roots $\frac{1}{2}(1 \pm \sqrt{1+4\kappa})$ and indicial difference $\sqrt{1+4\kappa}$ at $t=0$, which are complex conjugates for $\kappa < -\frac{1}{4}$ and form a logarithmic double root at $\kappa = -\frac{1}{4}$) whenever $\gamma \neq 0$ and $\kappa \neq 0$ (in particular $\gamma < 0$ and $\kappa > 0$).
+Theorem~\ref{thm:heun-confluent} proves a three-regime Frobenius limit at $t = 1^+$, a global two-stage decay bound, universal simple ($2/\sqrt{\sigma c}$) and double ($3 c^{-1/3}$) turning-point ceilings, and a sharp $\Delta < 0$ instability obstruction; Corollary~\ref{cor:four-families} specializes this to four physical families, transparently documenting both the turning-point constant factors ($1.5\text{--}2.6\times$) and the bulk $O(\sqrt{c})$ loss of $C_{\mathrm{DSP}}(c, 0)$ relative to the true $O(c^{-1/2})$ amplitude for $s < 1$.
+
+In Section~\ref{sec:jacobi-heun}, we establish Split-DSP decay for asymmetric Jacobi GPSWFs with a sharp bulk ($\Delta > 0$) Stage-1 monotonicity threshold at $\alpha = -\frac{1}{2}$ (Theorem~\ref{thm:jacobi}), explicit non-asymptotic exterior constants for the six-parameter General Heun equation on $[x_0, \infty)$ via $s = \log x$ (Theorem~\ref{thm:general-heun} and Remark~\ref{rem:heun-obstruction}), and bounded-domain Whittaker--Hill envelopes on $[0, \pi/2]$ (Proposition~\ref{prop:whittaker-hill}).
+In Section~\ref{sec:gamow}, we treat classically forbidden zones $Q = -R < 0$ via two-sided hyperbolic Split-DSP (Theorem~\ref{thm:hyperbolic-sdsp}), constant-cap hyperbolic and linear Sturm bridges (Proposition~\ref{prop:sturm-bridge}), a two-sided Shifted Langer--$I_0$ Gamow bracket together with a conditional unweighted $I_0(\Phi)$ lower bound under the rapid-decay condition $\theta g^2 + 2 g g' \le 0$ (Theorem~\ref{thm:langer-gamow} and Remark~\ref{rem:rapid-decay}), and upgraded closed-form Slepian Gamow phase bounds with exact large-$t_*$ scaling (Theorem~\ref{thm:slepian-phase}).
+Table~\ref{tab:overview} summarizes the main results.
+
+\begin{table}[t]
+\centering
+\caption{Overview of the main scalar Split-DSP and Gamow tunneling results established and formally verified in this paper. Here $\Delta = Q(1)$, $\sigma = 1 - \frac{\gamma_-}{2c^2} - \frac{\kappa_+}{c^2}$, $R = -Q > 0$, $\widetilde{R}(\theta) = R(\cosh\theta)$, $\Phi(\theta) = \int_0^\theta \sqrt{\widetilde{R}(s)}\,ds$, and $\Theta(\theta) = \int_0^\theta \sqrt{\widetilde{R}(s) + \frac{1}{3}}\,ds$.}
+\label{tab:overview}
+\vspace{-0.4em}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result & Equation / Regime & Explicit Bound or Obstruction \\
+\midrule
+Thm.~\ref{thm:sdsp-master} & $w'' + (P_- + P_+)w = 0$ & $\mathcal{M}_{t_0}(t) = \frac{P_+(t_0)+\Lambda}{P_+(t)+\Lambda}(Pw^2 + (w')^2)$ nonincreasing \\
+Thm.~\ref{thm:heun-confluent}, Cor.~\ref{cor:four-families} & Confluent Heun-type, 4 families & $\lvert\psi(t)\rvert \le \frac{C_{\mathrm{SDSP}}}{\sqrt{t^2-1}}\lvert\psi(1)\rvert$; $3c^{-1/3}$, $\frac{2}{\sqrt{\sigma c}}$; $\frac{2.116}{t}$ \\
+Thm.~\ref{thm:jacobi} & Asym.\ Jacobi GPSWF & $O((t-1)^{-(\alpha+1)/2}(t+1)^{-(\beta+1)/2})$ ($\alpha\ge-\frac{1}{2}$, $\beta\ge-\frac{1}{2}$ or $\chi\ge0$) \\
+Thm.~\ref{thm:general-heun}, Prop.~\ref{prop:whittaker-hill} & General Heun, Whittaker--Hill & Explicit $[x_0,\infty)$ constant; WH $\frac{(a+b+c)w(0)^2 + w'(0)^2}{a-b-7c}$ \\
+Thm.~\ref{thm:hyperbolic-sdsp}, Prop.~\ref{prop:sturm-bridge} & Forbidden $w'' = (Q_-+Q_+)w$ & Two-sided $\mathcal{E}_{\mathrm{up}}\!\downarrow$, $\mathcal{E}_{\mathrm{lo}}\!\uparrow$; constant-cap Sturm bridges \\
+Thms.~\ref{thm:langer-gamow}, \ref{thm:slepian-phase} & Gamow $Q = -R < 0$, Slepian & Shifted Langer--$I_0$ bracket; $\Phi \le \min(c\sqrt{t_*^2-1}\,\theta_*, \frac{\pi c(t_*^2-1)}{2(\sqrt{t_*}+1)})$ \\
+\bottomrule
+\end{tabular}
+\vspace{-0.6em}
+\end{table}
+
+\subsection*{Related Work and Companion Structure}
+Prolate spheroidal wave functions (PSWFs) and their multidimensional generalizations were introduced by Slepian--Pollak~\cite{SlepianPollak1961}, Landau--Pollak~\cite{LandauPollak1961}, and Slepian~\cite{Slepian1964}, with modern analytic and computational theory developed by Xiao--Rokhlin--Yarvin~\cite{XiaoRokhlinYarvin2001}, Osipov--Rokhlin--Xiao~\cite{OsipovRokhlinXiao2013}, Karoui--Souabni~\cite{KarouiSouabni2016}, Bonami--Jaming--Karoui~\cite{BonamiJamingKaroui2021}, Greengard~\cite{Greengard2024}, and Ghaffari--Souabni~\cite{GhaffariSouabni2025}.
+Uniform asymptotic expansions of PSWFs via Airy and Bessel comparison equations were obtained by Dunster~\cite{Dunster2017} following Olver's turning-point theory~\cite{Olver1997}, while Ronveaux (ed.)~\cite{Ronveaux1995} and Maier~\cite{Maier2007} systematically classified the normal forms and symmetries of the confluent and general Heun equations.
+
+Three complementary late-2026 preprints should be differentiated from our results.
+Mori~\cite{Mori2026} establishes an integrated $L^2$ exterior-mass bound for deep bulk 1D PSWF modes ($0 \le n \le 4$, $c \ge 10\pi$) involving the complete elliptic integral $K(\chi_n/c^2)$, which diverges as $\chi_n \to c^2$; our Theorem~\ref{thm:heun-confluent} and Corollary~\ref{cor:four-families} provide pointwise uniform $O((t^2-1)^{-1/2})$ bounds for all $c > 0$ and all $0 \le \chi \le c^2$, including simple and double coalescing turning points.
+Eriksson~\cite{Eriksson2026} applies classical Sonin--P{\'o}lya bounds to Legendre polynomials on $(-1,1)$ without non-monotone potential splitting, Heun equations, or Gamow tunneling envelopes.
+He~\cite{He2026} proves a discrete exterior sampling bound for the top DPSS ($n = 0$, $2\pi N W \ge 10^9$), complementary to our continuous differential bounds.
+
+Finally, this manuscript is the focused scalar companion paper developed from the earlier multi-part archival preprint~\cite{Sun2026Umbrella} (Zenodo \url{https://doi.org/10.5281/zenodo.24867611}; Palomar \code{PALOMAR-2026-12-06-000071}), with the noncommutative matrix canonical-system, Matrix Confluent Heun, and Matrix Schr{\"o}dinger Jost theory published separately as companion Paper~B (\href{https://github.com/syz51/matrix-split-dsp-canonical-heun}{\code{syz51/matrix-split-dsp-canonical-heun}}).
+Compared with~\cite{Sun2026Umbrella}, the present paper drops the dominated Liouville--Green theorem and the bound-free Darboux--Lam{\'e} pullback, reconciles the double turning-point matching radius $t_0 = \sqrt{1 + 2 c^{-2/3}}$ uniformly across proofs, tables, and Lean, upgrades the Slepian Gamow phase upper bound to capture exact $O(c t_* \ln(2 t_*))$ large-$t_*$ growth, and provides complete self-contained proofs for every numbered result.
+
+\subsection*{Notation}
+Throughout, $x_+ := \max(x, 0)$ and $x_- := \max(-x, 0)$ denote positive and negative parts, so $x = x_+ - x_-$.
+For a $C^2$ function $f$ on a half-line $[a, \infty)$, $f'$ and $f''$ denote ordinary derivatives on $(a, \infty)$ and right-hand derivatives at $a$.
+We write $I_0(x) := \sum_{k=0}^\infty \frac{(x/2)^{2k}}{(k!)^2}$ and $I_1(x) := I_0'(x) = \sum_{k=0}^\infty \frac{(x/2)^{2k+1}}{k!(k+1)!}$ for the modified Bessel functions of the first kind of orders $0$ and $1$.
+
+\section{Scalar Split-DSP and Confluent Heun-Type Exterior Decay}\label{sec:confluent}
+
+\subsection{The Scalar Split-Potential Dual Sonin--P{\'o}lya Principle}
+
+Let $P(t) = P_-(t) + P_+(t)$ on an interval $[t_0, t_1]$ where $P_-' \le 0$ and $P_+' \ge 0$, and let $\Lambda \in \R$ satisfy $P_-(t) \ge \Lambda$ and $P_+(t) + \Lambda > 0$ throughout $[t_0, t_1]$.
+For a solution $w$ of $w'' + P(t) w = 0$, define the Split-Potential Dual Sonin--P{\'o}lya (Split-DSP) energy functional
+\begin{equation}\label{eq:split-energy}
+  \mathcal{M}_{t_0}(t) := \frac{P_+(t_0) + \Lambda}{P_+(t) + \Lambda}\Big(P(t)\, w(t)^2 + w'(t)^2\Big).
+\end{equation}
+
+\begin{theorem}[Scalar Split-Potential Dual Sonin--P{\'o}lya]\label{thm:sdsp-master}
+Suppose $w$ is twice differentiable and $P_-, P_+$ are differentiable on $[t_0, t_1]$ with $w'' + (P_- + P_+) w = 0$, $P_-' \le 0 \le P_+'$, $P_- \ge \Lambda$, and $P_+ + \Lambda > 0$ on $[t_0, t_1]$.
+Then $\mathcal{M}_{t_0}'(s) \le 0$ for all $s \in [t_0, t_1]$, so $\mathcal{M}_{t_0}(t) \le \mathcal{M}_{t_0}(t_0)$ for every $t \in [t_0, t_1]$, and consequently
+\begin{equation}\label{eq:sdsp-amp}
+  w(t)^2 \le \frac{P(t_0)\,w(t_0)^2 + w'(t_0)^2}{P_+(t_0) + \Lambda}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $F(s) := P(s)w(s)^2 + w'(s)^2$ with $P = P_- + P_+$.
+Differentiating $F$ along $w'' = -P w$ gives
+\[
+  F'(s) = P'(s)w(s)^2 + 2 P(s) w(s) w'(s) + 2 w'(s)(-P(s)w(s)) = (P_-'(s) + P_+'(s))w(s)^2.
+\]
+Let $D(s) := P_+(s) + \Lambda > 0$. By the quotient rule,
+\begin{align*}
+  \frac{d}{ds}\!\left(\frac{F(s)}{D(s)}\right)
+  &= \frac{D(s)\big(P_-'(s)+P_+'(s)\big)w(s)^2 - P_+'(s)\big((P_-(s)+P_+(s))w(s)^2 + w'(s)^2\big)}{D(s)^2} \\
+  &= \frac{D(s)P_-'(s)w(s)^2 - P_+'(s)\big((P_-(s)-\Lambda)w(s)^2 + w'(s)^2\big)}{D(s)^2} \le 0,
+\end{align*}
+because $D(s) > 0$, $P_-'(s) \le 0$, $P_+'(s) \ge 0$, and $P_-(s) - \Lambda \ge 0$ on $[t_0, t_1]$.
+Multiplying by the positive constant $D(t_0) = P_+(t_0) + \Lambda$ yields $\mathcal{M}_{t_0}'(s) \le 0$ on $[t_0, t_1]$, hence $\mathcal{M}_{t_0}(t) \le \mathcal{M}_{t_0}(t_0) = F(t_0)$ for all $t \in [t_0, t_1]$.
+Finally, since $P(t) = P_-(t) + P_+(t) \ge \Lambda + P_+(t) = D(t) > 0$ and $w'(t)^2 \ge 0$, we have $D(t) w(t)^2 \le F(t)$, so
+\[
+  D(t_0)\, w(t)^2 \le \frac{D(t_0)}{D(t)} F(t) = \mathcal{M}_{t_0}(t) \le F(t_0).
+\]
+Dividing by $D(t_0) = P_+(t_0) + \Lambda > 0$ gives~\eqref{eq:sdsp-amp}.
+\end{proof}
+
+\noindent\textbf{Comparison with bounded-variation Gronwall factors.}
+If $P(s) > 0$ is of bounded variation on $[t_0, t]$, the classical Gronwall-type Sonin--P{\'o}lya inequality $\frac{d}{ds}\log F \le (P')_+/P$ yields $F(t) \le F(t_0)\exp\!\big(\int_{t_0}^t (P'(s))_+/P(s)\,ds\big)$, which can be strictly sharper than~\eqref{eq:sdsp-amp} whenever the integral is explicitly computable and $P_-(s)$ stays strictly above $\Lambda$.
+Theorem~\ref{thm:sdsp-master} instead trades this potential tightness for a purely algebraic, quadrature-free factor $(P_+(t_0)+\Lambda)/(P_+(t)+\Lambda)$ that depends only on pointwise values at $t_0$ and $t$ and handles singular turning-point denominators cleanly.
+
+\subsection{Four-Parameter Confluent Heun-Type Equations and Turning-Point Ceilings}
+
+Consider the four-parameter confluent Heun-type Sturm--Liouville equation on $[1, \infty)$:
+\begin{equation}\label{eq:confluent-heun}
+  \frac{d}{dt}\!\big((t^2-1)\psi'(t)\big) + Q(t)\psi(t) = 0, \qquad Q(t) := c^2 t^2 + \gamma t - \chi + \frac{\kappa}{t^2},
+\end{equation}
+with $c > 0$ and $\chi, \gamma, \kappa \in \R$.
+Define the turning-point threshold and dimensionless margin
+\[
+  \Delta := Q(1) = c^2 + \gamma - \chi + \kappa, \qquad
+  \sigma := 1 - \frac{\gamma_-}{2 c^2} - \frac{\kappa_+}{c^2}.
+\]
+Under the Liouville substitution $w(t) := \sqrt{t^2-1}\,\psi(t)$ on $(1, \infty)$, direct differentiation gives $w''(t) + P(t) w(t) = 0$ with $P(t) = \frac{Q(t)}{t^2-1} + \frac{1}{(t^2-1)^2} = P_-(t) + P_+(t)$, where
+\begin{align}\label{eq:heun-split}
+  P_-(t) &:= c^2 + \frac{\gamma_+}{t+1} + \frac{\Delta}{t^2-1} + \frac{1}{(t^2-1)^2} + \frac{\kappa_-}{t^2}, &
+  P_+(t) &:= -\frac{\gamma_-}{t+1} - \frac{\kappa_+}{t^2}.
+\end{align}
+To match Stage~1 ($t \in (1, t_0]$) to Stage~2 ($t \ge t_0$), define the exact $2 \times 2$ spectral ceiling and closed-form Split-DSP constant
+\begin{align}
+  \lambda_{\max}(u_0, q_0) &:= q_0 + \frac{1}{2}\!\left(1 + \frac{2}{u_0} + \sqrt{\Big(1 + \frac{2}{u_0}\Big)^2 + 4\Big(1 + \frac{1}{u_0}\Big)q_0}\right), \label{eq:heun-lmax}\\
+  C_{\mathrm{SDSP}}(c,\chi,\gamma,\kappa; t_0) &:= \sqrt{\frac{\lambda_{\max}(t_0^2 - 1,\, Q(t_0))}{P_+(t_0) + c^2}}. \label{eq:heun-csdsp}
+\end{align}
+
+\begin{theorem}[Four-Parameter Confluent Heun-Type Exterior Decay, Turning-Point Ceilings, and Obstruction]\label{thm:heun-confluent}
+Let $c > 0$, $\chi, \gamma, \kappa \in \R$, and let $\psi \in C^2([1, \infty))$ solve the four-parameter confluent Heun-type equation~\eqref{eq:confluent-heun} on $[1, \infty)$ (standard confluent Heun when $\kappa = 0$, reducible via $u = t^2$ and $\psi = u^r y$ to a singly reduced confluent Heun equation when $\gamma = 0$, and a three-finite-regular-singular-point confluent Heun-type extension at $t = -1, 0, 1$ plus $\infty$ with indicial difference $\sqrt{1+4\kappa}$ at $t=0$ when $\gamma \neq 0$ and $\kappa \neq 0$).
+\begin{enumerate}
+  \item \emph{(Frobenius regularity and Stage-1 monotonicity.)} If $\Delta \ge 0$ and $\sigma \ge 0$, then $2\psi'(1) + \Delta\,\psi(1) = 0$, the Stage-1 Sonin--P{\'o}lya energy
+  \[
+    E_0(t) := \psi(t)^2 + \frac{t^2 - 1}{Q(t)}\,\psi'(t)^2
+  \]
+  satisfies $\lim_{t \to 1^+} E_0(t) = \psi(1)^2$ across all three regimes (bulk $\Delta > 0$, simple turning point $\Delta = 0, Q'(1) > 0$, and double coalescing turning point $\Delta = 0, Q'(1) = 0$), and $E_0(t) \le \psi(1)^2$ for all $t > 1$.
+  \item \emph{(Global two-stage exterior decay.)} Under $\Delta \ge 0$ and $\sigma \ge 0$, for every matching radius $t_0 > 1$ and every $t > 1$,
+  \begin{equation}\label{eq:heun-decay}
+    \lvert\psi(t)\rvert \le \frac{C_{\mathrm{SDSP}}(c,\chi,\gamma,\kappa; t_0)}{\sqrt{t^2 - 1}}\,\lvert\psi(1)\rvert.
+  \end{equation}
+  \item \emph{(Universal turning-point ceilings.)} If $c \ge 2$, $\Delta = 0$, $\gamma \le 0$, $\kappa \ge 0$, and $\sigma \ge 0$, then for every $t > 1$:
+  \begin{align}
+    \lvert\psi(t)\rvert &\le \frac{3\, c^{-1/3}}{\sqrt{t^2 - 1}}\,\lvert\psi(1)\rvert, \label{eq:heun-double-tp}\\
+    \sigma > 0 \implies \lvert\psi(t)\rvert &\le \frac{2 / \sqrt{\sigma c}}{\sqrt{t^2 - 1}}\,\lvert\psi(1)\rvert. \label{eq:heun-simple-tp}
+  \end{align}
+  \item \emph{(Sharp $\Delta < 0$ Gamow instability obstruction.)} Conversely, if $\Delta < 0$ and $\psi(1) \neq 0$, then there exists $\delta > 0$ such that $\lvert\psi(1)\rvert < \lvert\psi(t)\rvert$ for all $t \in (1, 1+\delta)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(1).} Evaluating~\eqref{eq:confluent-heun} at $t = 1$ gives $2\psi'(1) + \Delta\,\psi(1) = 0$.
+From $\sigma \ge 0$ we obtain $2 c^2 + \gamma - 2\kappa_+ \ge 2 c^2 - \gamma_- - 2\kappa_+ = 2 c^2 \sigma \ge 0$.
+For any $t > 1$, writing $\kappa \le \kappa_+$,
+\[
+  Q'(t) = 2 c^2 t + \gamma - \frac{2\kappa}{t^3}
+  \ge 2 c^2(t - 1) + (2 c^2 + \gamma - 2\kappa_+) + 2\kappa_+\!\left(1 - \frac{1}{t^3}\right) > 0,
+\]
+so $Q$ is strictly increasing on $[1,\infty)$ and $Q(t) > Q(1) = \Delta \ge 0$ for all $t > 1$.
+Let $W(t) := (t^2 - 1) Q(t) > 0$. Then $W'(t) = 2 t Q(t) + (t^2 - 1) Q'(t) > 0$ on $(1, \infty)$.
+Writing $E_0(t) = \psi(t)^2 + ((t^2-1)\psi'(t))^2 / W(t)$ and using $((t^2-1)\psi')' = -Q\psi$, we compute
+\[
+  E_0'(t) = 2\psi\psi' + \frac{2(t^2-1)\psi'(-Q\psi)}{W} - \frac{W'}{W^2}\big((t^2-1)\psi'\big)^2
+  = -\frac{W'(t)}{W(t)^2}\big((t^2-1)\psi'(t)\big)^2 \le 0,
+\]
+so $E_0$ is nonincreasing on $(1, \infty)$.
+
+To compute $\lim_{t \to 1^+} E_0(t)$, note $\psi(t)^2 \to \psi(1)^2$ by continuity, and consider the three regimes for $\frac{t^2-1}{Q(t)}\psi'(t)^2$:
+\begin{itemize}
+  \item \emph{Bulk ($\Delta > 0$):} $Q(t) \to \Delta > 0$ and $(t^2-1) \to 0$ while $\psi'(t) \to \psi'(1)$, so the ratio vanishes.
+  \item \emph{Simple turning point ($\Delta = 0$, $Q'(1) = 2 c^2 + \gamma - 2\kappa > 0$):} From $2\psi'(1) + \Delta\psi(1) = 0$ we get $\psi'(1) = 0$, so $\psi'(t) \to 0$. Substituting $\chi = c^2 + \gamma + \kappa$ factors $Q(t) = (t-1)R_1(t)$ with $R_1(t) = c^2(t+1) + \gamma - \kappa(t+1)/t^2 \to 2 c^2 + \gamma - 2\kappa > 0$, whence $\frac{t^2-1}{Q(t)}\psi'(t)^2 = \frac{t+1}{R_1(t)}\psi'(t)^2 \to 0$.
+  \item \emph{Double coalescing turning point ($\Delta = 0$, $Q'(1) = 0$):} Here $2 c^2 + \gamma - 2\kappa = 0$. If $\kappa < 0$, then $\gamma = 2\kappa - 2c^2 < -2c^2$, forcing $\sigma = 1 - \gamma_-/(2c^2) < 0$, a contradiction; thus $\kappa \ge 0$ and $c^2 + 3\kappa > 0$. Substituting $\gamma = 2\kappa - 2c^2$ and $\chi = 3\kappa - c^2$ gives the exact factorization $Q(t) = (t-1)^2 R_2(t)$ with $R_2(t) = c^2 + \kappa(2t+1)/t^2 \to c^2 + 3\kappa > 0$. Because $\psi \in C^2([1,\infty))$ and $\psi'(1) = 0$, the difference quotient $\psi'(t)/(t-1) \to \psi''(1)$ is finite while $\psi'(t) \to 0$, so
+  \[
+    \frac{t^2 - 1}{Q(t)}\psi'(t)^2 = \frac{t+1}{R_2(t)}\cdot\frac{\psi'(t)}{t-1}\cdot\psi'(t) \longrightarrow 0.
+  \]
+\end{itemize}
+Hence $\lim_{t \to 1^+} E_0(t) = \psi(1)^2$, and monotonicity of $E_0$ on $(1,\infty)$ yields $E_0(t) \le \psi(1)^2$ for all $t > 1$.
+
+\emph{Part~(2).} Direct algebra verifies $P(t) = P_-(t) + P_+(t)$ on $(1,\infty)$ for~\eqref{eq:heun-split}, with $P_-(t) > c^2$, $P_-'(t) < 0$, and $P_+'(t) \ge 0$.
+Moreover, the identity
+\begin{equation}\label{eq:heun-D-lb}
+  P_+(t) + c^2 - c^2\!\left(\sigma + (1-\sigma)\frac{t^2-1}{(t+1)^2}\right)
+  = \kappa_+\,\frac{(t^2-1)(2t+1)}{t^2(t+1)^2} \ge 0
+\end{equation}
+holds for all $t > 1$; since $\sigma \ge 0$ and $\frac{t^2-1}{(t+1)^2} \in (0, 1)$, it follows that $P_+(t) + c^2 > 0$ for every $t > 1$.
+Also $Q(t_0)/(t_0^2 - 1) = P_-(t_0) - (t_0^2-1)^{-2} + P_+(t_0) \ge c^2 + P_+(t_0)$, so $Q(t_0) \ge (t_0^2-1)(P_+(t_0)+c^2)$, and since $\lambda_{\max}(u_0, q_0) \ge q_0$ we have $C_{\mathrm{SDSP}}^2 \ge t_0^2 - 1$.
+
+If $1 < t \le t_0$, then $\psi(t)^2 \le E_0(t) \le \psi(1)^2$ gives $\lvert\psi(t)\rvert \le \lvert\psi(1)\rvert \le \frac{C_{\mathrm{SDSP}}}{\sqrt{t^2-1}}\lvert\psi(1)\rvert$ because $\sqrt{t^2-1} \le \sqrt{t_0^2-1} \le C_{\mathrm{SDSP}}$.
+
+If $t \ge t_0$, let $w(s) := \sqrt{s^2-1}\,\psi(s)$, so $w'(s) = \frac{s}{\sqrt{s^2-1}}\psi(s) + \sqrt{s^2-1}\,\psi'(s)$ and $w'' + P w = 0$ on $[t_0, t]$.
+By Theorem~\ref{thm:sdsp-master} with $\Lambda = c^2$,
+\[
+  (t^2 - 1)\psi(t)^2 = w(t)^2 \le \frac{P(t_0) w(t_0)^2 + w'(t_0)^2}{P_+(t_0) + c^2}.
+\]
+Set $u_0 := t_0^2 - 1 > 0$, $q_0 := Q(t_0) > 0$, $X := \psi(t_0)$, and $Y := \sqrt{u_0/q_0}\,\psi'(t_0)$, so $X^2 + Y^2 = E_0(t_0) \le \psi(1)^2$.
+Expanding $P(t_0)w(t_0)^2 + w'(t_0)^2$ using $t_0^2 = u_0 + 1$ gives
+\[
+  P(t_0)w(t_0)^2 + w'(t_0)^2 = A X^2 + 2 B X Y + q_0 Y^2,
+\]
+where $A := q_0 + 1 + 2/u_0$ and $B := t_0\sqrt{q_0/u_0} > 0$, so $A - q_0 = 1 + 2/u_0$ and $B^2 = (1 + 1/u_0)q_0$.
+For any real symmetric $2 \times 2$ quadratic form with $B \neq 0$, its larger eigenvalue $\lambda = \frac{1}{2}(A + q_0 + \sqrt{(A - q_0)^2 + 4 B^2}) = \lambda_{\max}(u_0, q_0)$ satisfies $\lambda - A > 0$ and $(\lambda - A)(\lambda - q_0) = B^2$, whence
+\[
+  (\lambda - A)\big(\lambda(X^2 + Y^2) - (A X^2 + 2 B X Y + q_0 Y^2)\big) = \big((\lambda - A)X - B Y\big)^2 \ge 0.
+\]
+Therefore $P(t_0)w(t_0)^2 + w'(t_0)^2 \le \lambda_{\max}(u_0, q_0) E_0(t_0) \le \lambda_{\max}(u_0, q_0)\psi(1)^2$.
+Dividing by $(t^2 - 1)(P_+(t_0) + c^2)$ and taking square roots yields~\eqref{eq:heun-decay}.
+
+\emph{Part~(3).} Assume $c \ge 2$, $\Delta = 0$, $\gamma \le 0$, $\kappa \ge 0$, and $\sigma \ge 0$.
+Then $\gamma_+ = \kappa_- = 0$, so $P_-(t) = c^2 + (t^2-1)^{-2}$, which forces the exact relation $Q(t_0) = u_0 D_0$ where $u_0 = t_0^2 - 1$ and $D_0 := P_+(t_0) + c^2$.
+\begin{itemize}
+  \item \emph{Simple turning point ($\sigma > 0$, bound~\eqref{eq:heun-simple-tp}):} Choose $t_0 = \sqrt{1 + c^{-1}}$, so $u_0 = 1/c$. By~\eqref{eq:heun-D-lb}, $\sigma c^2 \le D_0 \le c^2$, hence $Q(t_0) = D_0 / c \le c$. Using $1 + 2/u_0 = 2c + 1$ and $1 + 1/u_0 = c + 1$,
+  \[
+    (2c+1)^2 + 4(c+1)Q(t_0) \le (2c+1)^2 + 4c(c+1) = 8 c^2 + 8 c + 1 \le (4c - 1)^2
+  \]
+  since $(4c - 1)^2 - (8c^2 + 8c + 1) = 8c(c - 2) \ge 0$ for $c \ge 2$.
+  Thus $\lambda_{\max}(1/c, Q(t_0)) \le c + \frac{1}{2}((2c+1) + (4c-1)) = 4c$, and therefore $C_{\mathrm{SDSP}}^2 = \lambda_{\max}/D_0 \le \frac{4c}{\sigma c^2} = \frac{4}{\sigma c}$, proving~\eqref{eq:heun-simple-tp}.
+  \item \emph{Double coalescing turning point ($\sigma \ge 0$, bound~\eqref{eq:heun-double-tp}):} Set $r := c^{1/3}$ and choose the matching radius $t_0 := \sqrt{1 + 2 c^{-2/3}} = \sqrt{1 + u_0}$ with $u_0 = 2 / r^2$.
+  Because $c \ge 2$, $(r^2)^3 = c^2 \ge 4 > \frac{27}{8} = (\frac{3}{2})^3$, so $r^2 > \frac{3}{2}$ and $u_0 < \frac{4}{3}$.
+  Hence $t_0^2 = 1 + u_0 < \frac{7}{3} < (1.53)^2$, so $(t_0 + 1)^2 < (2.53)^2 < \frac{13}{2}$.
+  Since $\sigma \ge 0$ and $u_0/(t_0+1)^2 \le 1$,~\eqref{eq:heun-D-lb} gives
+  \[
+    D_0 \ge c^2 \frac{u_0}{(t_0 + 1)^2} = \frac{2 r^4}{(t_0 + 1)^2} > \frac{4}{13} r^4.
+  \]
+  Now $Q(t_0) = u_0 D_0$ and $1 + 2/u_0 = 1 + r^2 \le \frac{5}{3} r^2$ (as $1 < \frac{2}{3} r^2$), so
+  \[
+    C_{\mathrm{SDSP}}^2 = \frac{\lambda_{\max}(u_0, u_0 D_0)}{D_0}
+    = u_0 + \frac{1 + r^2}{2 D_0} + \sqrt{\left(\frac{1 + r^2}{2 D_0}\right)^2 + \frac{1 + u_0}{D_0}}.
+  \]
+  Using $\frac{1+r^2}{2 D_0} \le \frac{(5/3)r^2}{(8/13)r^4} = \frac{65}{24 r^2}$ and $\frac{1+u_0}{D_0} \le \frac{7/3}{(4/13)r^4} = \frac{91}{12 r^4}$, we have
+  \[
+    \left(\frac{65}{24 r^2}\right)^2 + \frac{91}{12 r^4} = \frac{8593}{576 r^4} < \frac{8649}{576 r^4} = \left(\frac{93}{24 r^2}\right)^2.
+  \]
+  Consequently $C_{\mathrm{SDSP}}^2 \le \frac{2}{r^2} + \frac{65}{24 r^2} + \frac{93}{24 r^2} = \frac{103}{12 r^2} < \frac{9}{r^2} = (3 c^{-1/3})^2$, yielding~\eqref{eq:heun-double-tp}.
+\end{itemize}
+
+\emph{Part~(4).} If $\Delta < 0$ and $\psi(1) \neq 0$, then $2\psi'(1) + \Delta\psi(1) = 0$ gives $\psi(1)\psi'(1) = -\frac{\Delta}{2}\psi(1)^2 > 0$.
+Hence $\frac{d}{dt}\big(\psi(t)^2\big)\big|_{t=1^+} = 2\psi(1)\psi'(1) > 0$, so there exists $\delta > 0$ such that $\psi(t)^2 > \psi(1)^2$---i.e., $\lvert\psi(t)\rvert > \lvert\psi(1)\rvert$---for all $t \in (1, 1 + \delta)$.
+\end{proof}
+
+\subsection{Four-Family Physical Specializations and Tightness Audit}
+
+For 1D PSWFs ($\gamma = \kappa = 0$, $\chi = c^2 s$, $0 \le s \le 1$), substituting $t_0 = \sqrt{1 + c^{-1}}$ into~\eqref{eq:heun-csdsp} gives
+\begin{equation}\label{eq:cdsp}
+  C_{\mathrm{DSP}}(c, s) := \sqrt{1 - s + \frac{1}{c} + \frac{2c + 1 + \sqrt{(2c+1)^2 + 4c(c+1)(c(1-s)+1)}}{2c^2}}.
+\end{equation}
+
+\begin{corollary}[Four-Family Physical Specializations]\label{cor:four-families}
+Let $c > 0$ and $t > 1$.
+\begin{enumerate}
+  \item \emph{(1D PSWF~\cite{SlepianPollak1961,OsipovRokhlinXiao2013}.)} For $0 \le s \le 1$ and any $\psi \in C^2([1,\infty))$ solving $((t^2-1)\psi')' + (c^2 t^2 - c^2 s)\psi = 0$,
+  \[
+    \lvert\psi(t)\rvert \le \frac{C_{\mathrm{DSP}}(c, s)}{\sqrt{t^2 - 1}}\,\lvert\psi(1)\rvert, \qquad
+    \text{and for } c \ge 2,\; t \ge 2:\quad \lvert\psi(t)\rvert \le \frac{2.116}{t}\,\lvert\psi(1)\rvert.
+  \]
+  \item \emph{($d$-Dimensional Ball Slepian GPSWF~\cite{Slepian1964,Greengard2024}.)} For $d \in \N$, $\nu \in \R$, $\kappa = \nu^2 - \frac{1}{4}$, $\Delta \ge 0$, $\sigma \ge 0$, and $\Phi(t) := t^{-(d-1)/2}\varphi(t)$ where $\varphi \in C^2([1,\infty))$ solves~\eqref{eq:confluent-heun} with $\gamma = 0$,
+  \[
+    \lvert\Phi(t)\rvert \le \frac{C_{\mathrm{SDSP}}(c, \chi, 0, \nu^2-\frac{1}{4}; t_0)}{t^{(d-1)/2}\sqrt{t^2 - 1}}\,\lvert\Phi(1)\rvert \qquad (t_0 > 1).
+  \]
+  \item \emph{(Clifford PSWF~\cite{GhaffariSouabni2025}.)} For $c_{\mathrm{Cl}} > 0$, $\nu \in \R$, bandwidth $c = 2\pi c_{\mathrm{Cl}}$, $\gamma = 0$, $\kappa = \nu^2 - \frac{1}{4}$, $\Delta \ge 0$, $\sigma \ge 0$, and $t_0 > 1$, any $\varphi \in C^2([1,\infty))$ solving~\eqref{eq:confluent-heun} satisfies~\eqref{eq:heun-decay} at $c = 2\pi c_{\mathrm{Cl}}$.
+  \item \emph{(Two-Center Coulomb $H_2^+$~\cite{Ronveaux1995}.)} For $\kappa = 0$, $\gamma \in \R$, $\Delta \ge 0$, $\sigma \ge 0$, and $t_0 > 1$, any $\psi \in C^2([1,\infty))$ solving~\eqref{eq:confluent-heun} satisfies~\eqref{eq:heun-decay} with $\kappa = 0$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For~(1), setting $\chi = c^2 s$ and $\gamma = \kappa = 0$ gives $\Delta = c^2(1-s) \ge 0$, $\sigma = 1$, $P_+(t_0) = 0$, and at $t_0 = \sqrt{1 + c^{-1}}$ ($u_0 = c^{-1}$, $Q(t_0) = c(c(1-s)+1)$) formula~\eqref{eq:heun-csdsp} simplifies identically to $C_{\mathrm{DSP}}(c, s)$ in~\eqref{eq:cdsp}.
+Thus Theorem~\ref{thm:heun-confluent}(2) yields the first inequality.
+For $c \ge 2$ and $0 \le s \le 1$, each term inside the square root of $C_{\mathrm{DSP}}(c, s)$ is nonincreasing in $s$ and in $c$ (writing the inner quotient as $\frac{1}{c} + \frac{1}{2c^2} + \sqrt{(\frac{1}{c}+\frac{1}{2c^2})^2 + (1+\frac{1}{c})(1-s+\frac{1}{c})}$), so $C_{\mathrm{DSP}}(c, s) \le C_{\mathrm{DSP}}(2, 0) = \sqrt{\frac{3}{2} + \frac{5 + \sqrt{97}}{8}}$.
+Since $97 < (9.85)^2$, $C_{\mathrm{DSP}}(2, 0) < 1.832$, and for $t \ge 2$ we have $t/\sqrt{t^2-1} \le 2/\sqrt{3}$, whence $C_{\mathrm{DSP}}(c, s)/\sqrt{t^2-1} \le \frac{2}{\sqrt{3}}C_{\mathrm{DSP}}(2, 0)/t < 2.116/t$ (explicitly, $(1.832)^2 \cdot 4 < (2.116)^2 \cdot 3$, as $13.424896 < 13.432368$).
+For~(2), $\lvert\Phi(1)\rvert = \lvert\varphi(1)\rvert$ and multiplying Theorem~\ref{thm:heun-confluent}(2) for $\varphi$ by $t^{-(d-1)/2}$ gives the result.
+Parts~(3) and~(4) are immediate specializations of Theorem~\ref{thm:heun-confluent}(2) to $(2\pi c_{\mathrm{Cl}}, \chi, 0, \nu^2 - \frac{1}{4})$ and $(c, \chi, \gamma, 0)$, respectively.
+\end{proof}
+
+\noindent\textbf{Tightness disclosure (bulk loss vs.\ turning-point accuracy).}
+Table~\ref{tab:scalar-comparison} reports $60$-digit FLINT/Arb values of $C_{\mathrm{DSP}}(c, s)$ and the confluent Heun-type turning-point ceilings at the reconciled matching radii $t_0 = \sqrt{1 + 2 c^{-2/3}}$ (double TP) and $t_0 = \sqrt{1 + c^{-1}}$ (simple TP).
+Two contrasting asymptotic behaviors should be noted honestly:
+\begin{itemize}
+  \item \emph{Deep bulk ($s < 1$):} As $c \to \infty$, $C_{\mathrm{DSP}}(c, 0) \to 1$, whereas the true 1D PSWF envelope obeys $\sup_{t > 1}\sqrt{t^2-1}\,\lvert\psi(t)\rvert/\lvert\psi(1)\rvert \sim \sqrt{2/\pi}\,c^{-1/2} \approx 0.7979\,c^{-1/2}$ (reflecting the Bessel-$J_0$ transition layer near $t=1$). Thus $C_{\mathrm{DSP}}(c, s)$ loses a factor of $O(\sqrt{c})$ in the bulk ($s < 1$) because Stage~1 bounds $E_0(t_0)$ by $\psi(1)^2$ without exploiting $J_0$ decay between $t = 1$ and $t_0$.
+  \item \emph{Simple and double turning points ($\Delta = 0$):} At the turning-point boundary, Split-DSP captures the exact scaling exponents $c^{-1/2}$ and $c^{-1/3}$ within constant factors of $1.5\text{--}2.6\times$. Specifically, for the simple 1D turning point ($s = 1$, $\sigma = 1$), direct numerical integration gives $\sup_{t>1}\sqrt{t^2-1}\lvert\psi(t)\rvert/\lvert\psi(1)\rvert \approx 1.131\,c^{-1/2}$ at $c = 100$, compared to $C_{\mathrm{DSP}}(c, 1) \sim \sqrt{2+\sqrt{2}}\,c^{-1/2} \approx 1.848\,c^{-1/2}$ ($1.64\times$) and the closed ceiling $2 c^{-1/2}$ ($1.77\times$, with exact equality $C_{\mathrm{DSP}}(2,1) = \sqrt{2}$ at $c=2$). For the double coalescing turning point ($\gamma = 0, \kappa = c^2, \chi = 2c^2, \sigma = 0$), the true supremum at $c = 100$ is $1.152\,c^{-1/3}$, compared to $C_{\mathrm{SDSP}}(t_0) = 1.763\,c^{-1/3}$ ($1.53\times$) and the universal ceiling $3 c^{-1/3}$ ($2.60\times$).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{60-digit FLINT/Arb values of 1D PSWF constants $C_{\mathrm{DSP}}(c,s)$ and confluent Heun-type turning-point ceilings: double TP at $(\gamma,\kappa,\chi)=(0,c^2,2c^2)$ ($\sigma=0$) evaluated at the reconciled matching radius $t_0 = \sqrt{1+2 c^{-2/3}}$ vs.\ $3 c^{-1/3}$, and simple TP at $(\gamma,\kappa,\chi)=(-c^2,0,0)$ ($\sigma=\frac{1}{2}$) evaluated at $t_0 = \sqrt{1+c^{-1}}$ vs.\ $2/\sqrt{\sigma c}$.}
+\label{tab:scalar-comparison}
+\vspace{-0.4em}
+\small
+\begin{tabular}{@{}rcccccc@{}}
+\toprule
+$c$ & $C_{\mathrm{DSP}}(c,0)$ & $C_{\mathrm{DSP}}(c,0.9)$ & $C_{\mathrm{DSP}}(c,1)$ & Double TP ($t_0$) & $3 c^{-1/3}$ & Simple TP ($\sigma=\frac{1}{2}$) \\
+\midrule
+$2$   & $1.831968$ & $1.463508$ & $1.414214$ & $1.732606$ & $2.381102$ & $1.743249 < 2.000000$ \\
+$5$   & $1.414214$ & $0.931121$ & $0.854683$ & $1.152370$ & $1.754411$ & $1.067429 < 1.264911$ \\
+$10$  & $1.252339$ & $0.697659$ & $0.594481$ & $0.872822$ & $1.392477$ & $0.746474 < 0.894427$ \\
+$50$  & $1.088971$ & $0.440048$ & $0.262234$ & $0.483728$ & $0.814325$ & $0.330873 < 0.400000$ \\
+$100$ & $1.059032$ & $0.393527$ & $0.185102$ & $0.379928$ & $0.646330$ & $0.233702 < 0.282843$ \\
+\bottomrule
+\end{tabular}
+\vspace{-0.6em}
+\end{table}
+
+\section{Asymmetric Jacobi GPSWFs, General Heun Constants, and Whittaker--Hill}\label{sec:jacobi-heun}
+
+\subsection{Asymmetric Jacobi GPSWFs and the Sharp \texorpdfstring{$\alpha = -\frac{1}{2}$}{alpha = -1/2} Boundary}
+
+Following Karoui--Souabni~\cite[eq.~(1)]{KarouiSouabni2016}, consider the asymmetric Jacobi GPSWF differential equation on $[1, \infty)$:
+\begin{equation}\label{eq:asym-jacobi}
+  (t^2 - 1)\varphi''(t) + \big((\alpha+1)(t+1) + (\beta+1)(t-1)\big)\varphi'(t) + (c^2 t^2 - \chi)\varphi(t) = 0,
+\end{equation}
+with $c > 0$, $\Delta = c^2 - \chi \ge 0$, and Jacobi weights $\alpha, \beta > -1$.
+Setting $p(t) := (t-1)^{\alpha+1}(t+1)^{\beta+1}$, the Liouville substitution $w(t) := p(t)^{1/2}\varphi(t)$ yields $w'' + P_{\alpha,\beta}(t) w = 0$, where
+\[
+  P_{\alpha,\beta}(t) := c^2 + \frac{\Delta_{\alpha,\beta}}{t^2-1} + \frac{1-\alpha^2}{4(t-1)^2} + \frac{1-\beta^2}{4(t+1)^2},
+  \qquad \Delta_{\alpha,\beta} := c^2 - \chi - \frac{(\alpha+1)(\beta+1)}{2}.
+\]
+Splitting each numerator into positive and negative parts defines $P_{\alpha,\beta} = P_- + P_+$ with
+\begin{align*}
+  P_-(t) &:= c^2 + \frac{(\Delta_{\alpha,\beta})_+}{t^2-1} + \frac{(1-\alpha^2)_+}{4(t-1)^2} + \frac{(1-\beta^2)_+}{4(t+1)^2}, \\
+  P_+(t) &:= -\frac{(\Delta_{\alpha,\beta})_-}{t^2-1} - \frac{(1-\alpha^2)_-}{4(t-1)^2} - \frac{(1-\beta^2)_-}{4(t+1)^2},
+\end{align*}
+so $P_-' \le 0 \le P_+'$ and $P_- \ge c^2$ on $(1,\infty)$.
+At any matching point $t_0 > 1$ with $P_+(t_0) + c^2 > 0$, set $D_0 := \frac{c^2 t_0^2 - \chi}{t_0^2-1}$, $\delta_0 := \frac{\alpha+1}{2(t_0-1)^2} + \frac{\beta+1}{2(t_0+1)^2}$, $r_0 := \frac{\alpha+1}{t_0-1} + \frac{\beta+1}{t_0+1}$, $\lambda_0 := D_0 + \frac{1}{2}(\delta_0 + \sqrt{\delta_0^2 + r_0^2 D_0})$, and
+\[
+  C_{\mathrm{Jac}}(c,\chi,\alpha,\beta; t_0) := \sqrt{\frac{p(t_0)\,\lambda_0}{P_+(t_0) + c^2}}.
+\]
+
+\begin{theorem}[Asymmetric Jacobi GPSWF Decay and Sharp Bulk Stage-1 \texorpdfstring{$\alpha = -\frac{1}{2}$}{alpha = -1/2} Threshold]\label{thm:jacobi}
+Let $c > 0$, $\chi, \alpha, \beta \in \R$ with $\Delta = c^2 - \chi \ge 0$, and let $\varphi \in C^2([1,\infty))$ solve~\eqref{eq:asym-jacobi}.
+\begin{enumerate}
+  \item \emph{(Stage-1 monotonicity.)} If $\alpha \ge -\frac{1}{2}$ and either $\beta \ge -\frac{1}{2}$ or ($\beta > -1$ and $\chi \ge 0$), then the unweighted Stage-1 energy $E_0(t) = \varphi(t)^2 + \frac{t^2-1}{c^2 t^2 - \chi}\varphi'(t)^2$ satisfies $E_0(t) \le \varphi(1)^2$ for all $t > 1$.
+  \item \emph{(Sharp bulk $\alpha < -\frac{1}{2}$ Stage-1 obstruction.)} If $\Delta > 0$ and $\alpha < -\frac{1}{2}$, then there exists $\varepsilon > 0$ such that the logarithmic weight derivative $\frac{2\alpha+1}{t-1} + \frac{2\beta+1}{t+1} + \frac{2c^2 t}{c^2 t^2 - \chi}$ is strictly negative for all $t \in (1, 1 + \varepsilon]$. In particular, whenever $\alpha > -1$ and $\varphi(1) \neq 0$, $E_0'(t) > 0$ near $t = 1^+$, so unweighted Stage-1 monotonicity fails in the bulk regime $\Delta > 0$ (whereas at $\Delta = 0$, Stage-1 monotonicity holds for all $\alpha, \beta > -1$, and Stage-2 decay from any $t_0 > 1$ holds for all $\alpha > -1$).
+  \item \emph{(Global Split-DSP decay.)} Under the hypotheses of~(1), for every $t_0 > 1$ with $P_+(t_0) + c^2 > 0$ and every $t > 1$,
+  \[
+    \lvert\varphi(t)\rvert \le C_{\mathrm{Jac}}(c,\chi,\alpha,\beta; t_0)\,(t-1)^{-(\alpha+1)/2}(t+1)^{-(\beta+1)/2}\lvert\varphi(1)\rvert.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(1).} Set $Q(t) := c^2 t^2 - \chi > 0$ on $(1,\infty)$.
+Solving~\eqref{eq:asym-jacobi} for $\varphi''(t)$ and differentiating $E_0(t) = \varphi(t)^2 + \frac{t^2-1}{Q(t)}\varphi'(t)^2$ yields
+\[
+  E_0'(t) = -\frac{t^2 - 1}{Q(t)}\,L(t)\,\varphi'(t)^2, \qquad
+  L(t) := \frac{2\alpha + 1}{t - 1} + \frac{2\beta + 1}{t + 1} + \frac{2 c^2 t}{c^2 t^2 - \chi}.
+\]
+Under $\alpha \ge -\frac{1}{2}$, the first term of $L(t)$ is nonnegative.
+If $\beta \ge -\frac{1}{2}$, the second term is nonnegative and the third is strictly positive.
+If instead $-1 < \beta < -\frac{1}{2}$ and $\chi \ge 0$, then $c^2 t^2 - \chi \le c^2 t^2$ gives $\frac{2c^2 t}{c^2 t^2 - \chi} \ge \frac{2}{t}$, while $\frac{2\beta+1}{t+1} > -\frac{1}{t+1}$, so $L(t) > \frac{2}{t} - \frac{1}{t+1} = \frac{t+2}{t(t+1)} > 0$.
+Thus $E_0'(t) \le 0$ and $E_0$ is nonincreasing on $(1,\infty)$.
+For the boundary limit at $t = 1^+$, evaluating~\eqref{eq:asym-jacobi} at $t = 1$ gives $2(\alpha+1)\varphi'(1) + \Delta\varphi(1) = 0$.
+When $\Delta > 0$, $\frac{t^2-1}{c^2 t^2 - \chi} \to 0$ and $\varphi'(t) \to \varphi'(1)$, so $E_0(t) \to \varphi(1)^2$.
+When $\Delta = 0$ ($\chi = c^2$), $\alpha + 1 > 0$ forces $\varphi'(1) = 0$, while $\frac{t^2-1}{c^2 t^2 - c^2} = c^{-2}$, so $\frac{t^2-1}{Q(t)}\varphi'(t)^2 = c^{-2}\varphi'(t)^2 \to 0$ and again $\lim_{t\to 1^+} E_0(t) = \varphi(1)^2$.
+Monotonicity gives $E_0(t) \le \varphi(1)^2$ for all $t > 1$.
+
+\emph{Part~(2).} Assume $\Delta = c^2 - \chi > 0$ and $\alpha < -\frac{1}{2}$, so $-(2\alpha+1) > 0$.
+Set $M := \frac{(2\beta+1)_+}{2} + \frac{4 c^2}{\Delta} + 1 > 0$ and $\varepsilon := \min\!\big(\frac{1}{2},\,\frac{-(2\alpha+1)}{2M}\big) > 0$.
+For every $t \in (1, 1 + \varepsilon] \subset (1, \frac{3}{2}]$, we have $\frac{2\alpha+1}{t-1} \le -2M$, $\frac{2\beta+1}{t+1} \le \frac{(2\beta+1)_+}{2}$, and $\frac{2c^2 t}{c^2 t^2 - \chi} \le \frac{4c^2}{\Delta}$, so $L(t) \le -2M + (M - 1) < 0$.
+In particular, whenever $\alpha > -1$ and $\varphi(1) \neq 0$, the boundary relation $2(\alpha+1)\varphi'(1) + \Delta\varphi(1) = 0$ implies $\varphi'(1) \neq 0$, so $E_0'(t) = -\frac{t^2-1}{Q(t)}L(t)\varphi'(t)^2 > 0$ near $t = 1^+$.
+
+\emph{Part~(3).} Let $p(t)^{1/2} := (t-1)^{(\alpha+1)/2}(t+1)^{(\beta+1)/2}$ and $r(t) := p'(t)/p(t) = \frac{\alpha+1}{t-1} + \frac{\beta+1}{t+1}$.
+For $w = p^{1/2}\varphi$, we have $w' = p^{1/2}(\frac{r}{2}\varphi + \varphi')$ and direct differentiation along~\eqref{eq:asym-jacobi} gives $w'' + P_{\alpha,\beta} w = 0$.
+Notice that $D_0 = \frac{c^2 t_0^2 - \chi}{t_0^2-1} \ge c^2$, $P_+(t_0) \le 0$, and $\lambda_0 \ge D_0$, whence $C_{\mathrm{Jac}}^2 = \frac{p(t_0)\lambda_0}{P_+(t_0)+c^2} \ge p(t_0)$.
+For $1 < t \le t_0$, $p(t) \le p(t_0) \le C_{\mathrm{Jac}}^2$ (as $\alpha+1, \beta+1 > 0$) and $\lvert\varphi(t)\rvert \le \lvert\varphi(1)\rvert$ immediately yield $p(t)^{1/2}\lvert\varphi(t)\rvert \le C_{\mathrm{Jac}}\lvert\varphi(1)\rvert$.
+For $t \ge t_0$, $P_+' \ge 0$ guarantees $P_+(s) + c^2 \ge P_+(t_0) + c^2 > 0$ on $[t_0, t]$, so Theorem~\ref{thm:sdsp-master} with $\Lambda = c^2$ gives
+\[
+  p(t)\varphi(t)^2 = w(t)^2 \le \frac{P_{\alpha,\beta}(t_0)w(t_0)^2 + w'(t_0)^2}{P_+(t_0) + c^2}.
+\]
+Expanding the numerator uses the exact algebraic matching cancellation
+\[
+  P_{\alpha,\beta}(t_0) + \frac{1}{4} r_0^2 = D_0 + \delta_0.
+\]
+Writing $x_0 := \varphi(t_0)$ and $y_0 := D_0^{-1/2}\varphi'(t_0)$ (so $x_0^2 + y_0^2 = E_0(t_0) \le \varphi(1)^2$), we obtain
+\[
+  P_{\alpha,\beta}(t_0)w(t_0)^2 + w'(t_0)^2 = p(t_0)\big((D_0 + \delta_0)x_0^2 + r_0\sqrt{D_0}\,x_0 y_0 + D_0 y_0^2\big).
+\]
+Setting $s_0 := \sqrt{\delta_0^2 + r_0^2 D_0} \ge \delta_0 \ge 0$, we have $(s_0 - \delta_0)(s_0 + \delta_0) = r_0^2 D_0$, so
+\[
+  \lambda_0(x_0^2 + y_0^2) - \big((D_0 + \delta_0)x_0^2 + r_0\sqrt{D_0}\,x_0 y_0 + D_0 y_0^2\big)
+  = \frac{s_0 + \delta_0}{2}\!\left(y_0 - \frac{r_0\sqrt{D_0}}{s_0 + \delta_0} x_0\right)^2 \ge 0
+\]
+(when $s_0 + \delta_0 = 0$, $r_0 = 0$ and the difference is $\frac{s_0 - \delta_0}{2}x_0^2 \ge 0$).
+Hence $P_{\alpha,\beta}(t_0)w(t_0)^2 + w'(t_0)^2 \le p(t_0)\lambda_0 \varphi(1)^2$, and dividing by $p(t)(P_+(t_0)+c^2)$ completes the proof.
+\end{proof}
+
+\subsection{Non-Asymptotic Exterior Constants for the Six-Parameter General Heun Equation}
+
+Consider Maier's canonical six-parameter General Heun equation~\cite[eq.~(1.2)]{Maier2007} with free parameters $(a, q, \alpha, \beta, \gamma, \delta)$ satisfying $a > 1$, Fuchs' relation $\varepsilon = \alpha_{\!+\!} - \gamma - \delta + 1$ (writing $\alpha_{\!+\!} := \alpha + \beta \in \R$), and oscillatory exponents at infinity $\alpha\beta = \frac{1}{4}\alpha_{\!+\!}^2 + \mu^2$ ($\mu > 0$):
+\begin{equation}\label{eq:general-heun}
+  u''(x) + \left(\frac{\gamma}{x} + \frac{\delta}{x-1} + \frac{\varepsilon}{x-a}\right) u'(x) + \frac{\alpha\beta\, x - q}{x(x-1)(x-a)}\,u(x) = 0 \qquad (x \ge x_0 > a).
+\end{equation}
+The qualitative asymptotic rate $\lvert u(x)\rvert = O(x^{-(\alpha+\beta)/2})$ as $x \to \infty$ is classical Frobenius--Fuchs theory~\cite{Fuchs1866}; the contribution below is an explicit, quadrature-free non-asymptotic constant valid on the entire half-line $[x_0, \infty)$.
+In the original variable $x$, the Liouville normal potential $P_{\mathrm{Heun}}(x) \sim (\mu^2 + \frac{1}{4})/x^2 \to 0$ as $x \to \infty$, causing any Split-DSP floor $\Lambda$ to collapse to $0$.
+Passing to the logarithmic Euler coordinate $x = e^s$ ($s \ge s_0 := \log x_0$) and setting
+\[
+  W(s) := e^{\frac{\gamma-1}{2}s}(e^s - 1)^{\delta/2}(e^s - a)^{\varepsilon/2} u(e^s)
+\]
+restores a strictly positive asymptotic floor $\Lambda = \mu^2 > 0$.
+Define the partial-fraction parameters
+\begin{align*}
+  A_1 &:= \frac{\delta(2-\delta)}{4}, &
+  A_a &:= \frac{\varepsilon(2-\varepsilon)}{4}, \\
+  B_1 &:= \frac{q-\alpha\beta}{a-1} - \frac{\gamma\delta}{2} + \frac{\delta\varepsilon}{2(a-1)}, &
+  B_a &:= \frac{\alpha\beta a - q}{a(a-1)} - \frac{\gamma\varepsilon}{2a} - \frac{\delta\varepsilon}{2(a-1)},
+\end{align*}
+together with $c_1 := B_1 + 2 A_1$, $c_2 := A_1$, $c_3 := a^2 B_a + 2 a A_a$, $c_4 := a^2 A_a$, and the transformed potential and increasing part
+\begin{align*}
+  \widetilde{P}(s) &:= \mu^2 + \frac{c_1}{e^s-1} + \frac{c_2}{(e^s-1)^2} + \frac{c_3}{e^s-a} + \frac{c_4}{(e^s-a)^2}, \\
+  \widetilde{P}_+(s) &:= -\frac{(c_1)_-}{e^s-1} - \frac{(c_2)_-}{(e^s-1)^2} - \frac{(c_3)_-}{e^s-a} - \frac{(c_4)_-}{(e^s-a)^2}.
+\end{align*}
+
+\begin{theorem}[Non-Asymptotic General Heun Exterior Constant via \texorpdfstring{$s = \log x$}{s = log x}]\label{thm:general-heun}
+Let $1 < a < x_0$, $\mu > 0$, $q, \alpha_{\!+\!}, \gamma, \delta \in \R$, $s_0 := \log x_0$, and let $u \in C^2([x_0, \infty))$ solve~\eqref{eq:general-heun}.
+If $\widetilde{P}_+(s_0) + \mu^2 > 0$, then for every $x \ge x_0$,
+\begin{equation}\label{eq:general-heun-bound}
+  x^{\gamma-1}(x-1)^\delta(x-a)^\varepsilon\, u(x)^2
+  \le \frac{\widetilde{P}(s_0)\,W(s_0)^2 + W'(s_0)^2}{\widetilde{P}_+(s_0) + \mu^2}.
+\end{equation}
+In particular, since $\gamma - 1 + \delta + \varepsilon = \alpha + \beta$ by Fuchs' relation,~\eqref{eq:general-heun-bound} supplies an explicit non-asymptotic constant for the classical Frobenius decay $\lvert u(x)\rvert = O(x^{-(\alpha+\beta)/2})$ on $[x_0, \infty)$.
+\end{theorem}
+
+\begin{proof}
+Let $s_1 := \log x \ge s_0$. For $s \in (s_0, s_1)$, write $y := e^s > x_0 > a > 1$, $g(s) := e^{\frac{\gamma-1}{2}s}(y-1)^{\delta/2}(y-a)^{\varepsilon/2}$, and $L(s) := \frac{g'(s)}{g(s)} = \frac{\gamma-1}{2} + \frac{\delta y}{2(y-1)} + \frac{\varepsilon y}{2(y-a)}$.
+Then $W(s) = g(s) u(y)$ and $W'(s) = g(s)\big(L(s) u(y) + y u'(y)\big)$.
+Differentiating $W'$ once more and substituting $u''(y)$ from~\eqref{eq:general-heun} cancels the $u'(y)$ term identically (as $2 L + 1 = \gamma + \frac{\delta y}{y-1} + \frac{\varepsilon y}{y-a}$) and gives $W''(s) = -\big(y^2 P_{\mathrm{Heun}}(y) - \frac{1}{4}\big) W(s)$, where
+\[
+  P_{\mathrm{Heun}}(y) := \frac{\gamma(2-\gamma)}{4 y^2} + \frac{A_1}{(y-1)^2} + \frac{A_a}{(y-a)^2} + \frac{B_0}{y} + \frac{B_1}{y-1} + \frac{B_a}{y-a}
+\]
+with $B_0 := -\frac{q}{a} + \frac{\gamma\delta}{2} + \frac{\gamma\varepsilon}{2a}$.
+Using $\varepsilon = \alpha_{\!+\!} - \gamma - \delta + 1$ and $\alpha\beta = \frac{1}{4}\alpha_{\!+\!}^2 + \mu^2$, clearing denominators verifies the exact rational identity
+\[
+  y^2 P_{\mathrm{Heun}}(y) - \frac{1}{4} = \mu^2 + \frac{c_1}{y - 1} + \frac{c_2}{(y - 1)^2} + \frac{c_3}{y - a} + \frac{c_4}{(y - a)^2} = \widetilde{P}(s).
+\]
+Thus $W''(s) + \widetilde{P}(s) W(s) = 0$ on $(s_0, s_1)$.
+Setting $\widetilde{P}_-(s) := \mu^2 + \frac{(c_1)_+}{e^s-1} + \frac{(c_2)_+}{(e^s-1)^2} + \frac{(c_3)_+}{e^s-a} + \frac{(c_4)_+}{(e^s-a)^2}$, we have $\widetilde{P} = \widetilde{P}_- + \widetilde{P}_+$, $\widetilde{P}_- \ge \mu^2$, $\widetilde{P}_-' \le 0$, and $\widetilde{P}_+' \ge 0$ on $(s_0, s_1)$.
+Since $\widetilde{P}_+(s)$ is nondecreasing and $\widetilde{P}_+(s_0) + \mu^2 > 0$, we have $\widetilde{P}_+(s) + \mu^2 > 0$ throughout $[s_0, s_1]$.
+The Split-DSP energy $\mathcal{M}_{s_0}(s)$ is continuous on $[s_0, s_1]$ and has $\mathcal{M}_{s_0}'(s) \le 0$ on $(s_0, s_1)$ by the same calculation as in Theorem~\ref{thm:sdsp-master} (with $\Lambda = \mu^2$).
+Hence $W(s_1)^2 \le \frac{\widetilde{P}(s_0)W(s_0)^2 + W'(s_0)^2}{\widetilde{P}_+(s_0) + \mu^2}$, and substituting $e^{s_1} = x$ gives $W(s_1)^2 = x^{\gamma-1}(x-1)^\delta(x-a)^\varepsilon u(x)^2$, proving~\eqref{eq:general-heun-bound}.
+\end{proof}
+
+\begin{remark}[Inter-Singularity Obstruction on $(1, a)$]\label{rem:heun-obstruction}
+Between the finite singular points $1$ and $a$, no uniform Split-DSP lower floor exists up to $x = a$ whenever $\varepsilon < 0$ or $\varepsilon > 2$: in that range $A_a = \frac{\varepsilon(2-\varepsilon)}{4} < 0$, so for every $M \in \R$, choosing $x = a - \min\!\big(\frac{a-1}{2}, \sqrt{-A_a/(\max(-M,0)+1)}\big) \in (1, a)$ gives $\frac{A_a}{(a-x)^2} < M$, driving the Liouville potential to $-\infty$ as $x \to a^-$.
+\end{remark}
+
+\subsection{Bounded-Domain Whittaker--Hill Split-DSP Envelopes}
+
+Split-DSP also handles periodic multi-harmonic potentials directly on finite intervals.
+
+\begin{proposition}[Bounded-Domain Whittaker--Hill Split-DSP Envelope]\label{prop:whittaker-hill}
+Suppose $a, b, c \in \R$ satisfy $b \ge 0$, $c \ge 0$, and $a - b - 7c > 0$.
+For any solution $w \in C^2([0, \pi/2])$ of $w''(v) + (a + b\cos(2v) + c\cos(4v)) w(v) = 0$ and every $v \in [0, \pi/2]$,
+\begin{equation}\label{eq:whittaker-hill}
+  w(v)^2 \le \frac{(a + b + c)\,w(0)^2 + w'(0)^2}{a - b - 7c}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Using $\cos(2v) = 1 - 2\sin^2 v$ and $\cos(4v) = 2\cos^2(2v) - 1 = 1 - 8\sin^2 v + 8\sin^4 v$, we decompose the potential identically as $P(v) = P_-(v) + P_+(v)$ where
+\[
+  P_-(v) := (a + b + c) - (2b + 8c)\sin^2 v, \qquad P_+(v) := 8c\sin^4 v.
+\]
+On $[0, \pi/2]$, $\sin v \ge 0$ and $\cos v \ge 0$, so $P_-'(v) = -(2b + 8c)(2\sin v\cos v) \le 0$ and $P_+'(v) = 32 c \sin^3 v \cos v \ge 0$.
+Since $\sin^2 v \le 1$ and $2b + 8c \ge 0$, we have the uniform lower floor
+\[
+  P_-(v) \ge (a + b + c) - (2b + 8c) = a - b - 7c =: \Lambda > 0,
+\]
+and $P_+(v) + \Lambda = 8c\sin^4 v + \Lambda \ge \Lambda > 0$ on $[0, \pi/2]$.
+Applying Theorem~\ref{thm:sdsp-master} on $[0, \pi/2]$ with $P(0) = a + b + c$ and $P_+(0) + \Lambda = a - b - 7c$ gives~\eqref{eq:whittaker-hill}.
+(For example, at $(a, b, c) = (30, 2, 2)$, the amplitude multiplier is $(34/14) = 17/7$.)
+\end{proof}
+
+\section{Forbidden-Zone Hyperbolic Split-DSP and Shifted Langer--\texorpdfstring{$I_0$}{I0} Gamow Envelopes}\label{sec:gamow}
+
+When $\Delta = Q(1) < 0$, Theorem~\ref{thm:heun-confluent}(4) shows that solutions cannot obey a decreasing Sonin--P{\'o}lya envelope near $t = 1$: the equation enters a classically forbidden tunneling zone $w'' - Q(t) w = 0$ with $Q = Q_- + Q_+ > 0$.
+We now establish two-sided hyperbolic energy envelopes, constant-cap Sturm bridges, two-sided Bessel-$I_0$ comparison brackets, and upgraded closed-form Slepian phase bounds.
+
+\subsection{Two-Sided Hyperbolic Split-DSP and Constant-Cap Sturm Bridges}
+
+For $w'' = (Q_- + Q_+) w$ on $[a, b]$ with $Q_-' \le 0 \le Q_+'$, floors $Q_- \ge \Lambda_+$, $Q_+ \ge \Lambda_-$, strict positivity $Q_+(t) + \Lambda_+ > 0$ and $Q_-(t) + \Lambda_- > 0$ on $[a, b]$, and a differentiable phase $\Phi$ satisfying $\Phi' \ge \sqrt{Q_- + Q_+}$, define the upper and lower hyperbolic energies
+\begin{align*}
+  \mathcal{E}_{\mathrm{up}}(t) &:= e^{-2\Phi(t)}\frac{Q_+(a)+\Lambda_+}{Q_+(t)+\Lambda_+}\big(Q(t)w(t)^2 + w'(t)^2\big), \\
+  \mathcal{E}_{\mathrm{lo}}(t) &:= e^{2\Phi(t)}\frac{Q_-(a)+\Lambda_-}{Q_-(t)+\Lambda_-}\big(Q(t)w(t)^2 + w'(t)^2\big).
+\end{align*}
+
+\begin{theorem}[Two-Sided Hyperbolic Split-DSP]\label{thm:hyperbolic-sdsp}
+Let $a \le b$, suppose $w$ is twice differentiable and $Q_-, Q_+, \Phi$ are differentiable on $[a, b]$ with $w'' = (Q_- + Q_+)w$, $Q_-' \le 0 \le Q_+'$, $Q_- \ge \Lambda_+$, $Q_+ \ge \Lambda_-$, $Q_+ + \Lambda_+ > 0$, $Q_- + \Lambda_- > 0$, and $\Phi' \ge \sqrt{Q_- + Q_+}$ throughout $[a, b]$.
+Then for every $t \in [a, b]$, $\mathcal{E}_{\mathrm{up}}(t) \le \mathcal{E}_{\mathrm{up}}(a)$ and $\mathcal{E}_{\mathrm{lo}}(a) \le \mathcal{E}_{\mathrm{lo}}(t)$.
+In particular,
+\begin{equation}\label{eq:hyp-sdsp}
+  w(t)^2 \le e^{2(\Phi(t) - \Phi(a))}\,\frac{Q(a)\,w(a)^2 + w'(a)^2}{Q_+(a) + \Lambda_+}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $Q := Q_- + Q_+ > 0$ and $H := Q w^2 + (w')^2 \ge 0$.
+Differentiating $H$ along $w'' = Q w$ gives $H' = (Q_-' + Q_+') w^2 + 4 Q w w'$.
+Because $(\sqrt{Q}\,w \mp w')^2 \ge 0$, we have $\lvert 2\sqrt{Q}\,w w'\rvert \le H$, so $\lvert 4 Q w w'\rvert \le 2\sqrt{Q}\,H \le 2\Phi' H$.
+Writing $D_+ := Q_+ + \Lambda_+ > 0$ and $D_- := Q_- + \Lambda_- > 0$, direct differentiation gives
+\begin{align*}
+  \mathcal{E}_{\mathrm{up}}' &= e^{-2\Phi}\frac{D_+(a)}{D_+^2}\Big((-2\Phi' H + 4 Q w w')D_+ + \big(Q_-' D_+ - (Q_- - \Lambda_+)Q_+'\big)w^2 - Q_+'(w')^2\Big) \le 0, \\
+  \mathcal{E}_{\mathrm{lo}}' &= e^{2\Phi}\frac{D_-(a)}{D_-^2}\Big((2\Phi' H + 4 Q w w')D_- + \big(Q_+' D_- + (\Lambda_- - Q_+)Q_-'\big)w^2 - Q_-'(w')^2\Big) \ge 0,
+\end{align*}
+since each bracketed term has the required sign on $[a, b]$.
+Thus $\mathcal{E}_{\mathrm{up}}(t) \le \mathcal{E}_{\mathrm{up}}(a)$ and $\mathcal{E}_{\mathrm{lo}}(a) \le \mathcal{E}_{\mathrm{lo}}(t)$ for every $t \in [a, b]$.
+Finally, $D_+(t) w(t)^2 \le Q(t) w(t)^2 + w'(t)^2 = H(t)$ gives $e^{-2\Phi(t)} D_+(a) w(t)^2 \le \mathcal{E}_{\mathrm{up}}(t) \le \mathcal{E}_{\mathrm{up}}(a) = e^{-2\Phi(a)} H(a)$, and multiplying by $e^{2\Phi(t)} / D_+(a)$ yields~\eqref{eq:hyp-sdsp}.
+\end{proof}
+
+Across a turning-point transition interval $[\theta_1, \theta_2]$ where the effective potential is bounded above by $M^2$ ($M \ge 0$), Sturm--Wronskian comparison provides an exact non-asymptotic bridge including the degenerate linear $M = 0$ case:
+
+\begin{proposition}[Constant-Cap Hyperbolic and Linear Sturm Bridges]\label{prop:sturm-bridge}
+Let $\theta_1 \le \theta_2$, $M \ge 0$, $\lambda_1 \ge 0$, and let $u > 0$ solve $u'' = P_u u$ on $[\theta_1, \theta_2]$ with $P_u \le M^2$ and $u'(\theta_1)/u(\theta_1) \le \lambda_1$.
+Then
+\[
+  u(\theta_2) \le \begin{cases}
+    u(\theta_1)\big(1 + \lambda_1(\theta_2 - \theta_1)\big), & M = 0, \\
+    u(\theta_1)\!\left(\cosh\big(M(\theta_2-\theta_1)\big) + \dfrac{\lambda_1}{M}\sinh\big(M(\theta_2-\theta_1)\big)\right), & M > 0.
+  \end{cases}
+\]
+\end{proposition}
+
+\begin{proof}
+Define the comparison solution $v(t) := u(\theta_1)(1 + \lambda_1(t - \theta_1))$ when $M = 0$, and $v(t) := u(\theta_1)(\cosh(M(t - \theta_1)) + \frac{\lambda_1}{M}\sinh(M(t - \theta_1)))$ when $M > 0$.
+In both cases $v > 0$ on $[\theta_1, \theta_2]$, $v'' = M^2 v$, $v(\theta_1) = u(\theta_1)$, and $v'(\theta_1) = \lambda_1 u(\theta_1)$.
+The Wronskian $W(t) := u(t) v'(t) - u'(t) v(t)$ satisfies $W'(t) = (M^2 - P_u(t)) u(t) v(t) \ge 0$ on $[\theta_1, \theta_2]$ and $W(\theta_1) = u(\theta_1)(\lambda_1 u(\theta_1) - u'(\theta_1)) \ge 0$, so $W(t) \ge 0$ on $[\theta_1, \theta_2]$.
+Consequently $(u/v)'(t) = -W(t)/v(t)^2 \le 0$, giving $u(\theta_2)/v(\theta_2) \le u(\theta_1)/v(\theta_1) = 1$, i.e., $u(\theta_2) \le v(\theta_2)$.
+\end{proof}
+
+\subsection{Two-Sided Shifted Langer--\texorpdfstring{$I_0$}{I0} Gamow Envelopes}
+
+In hyperbolic coordinates $t = \cosh\theta$ ($\theta \in (0, \theta_*]$), the forbidden-zone Sturm--Liouville equation
+\begin{equation}\label{eq:gamow-ode}
+  (t^2 - 1)\psi''(t) + 2t\,\psi'(t) - R(t)\psi(t) = 0, \qquad \psi(1) = 1,
+\end{equation}
+pulls back via $u(\theta) := \sqrt{\sinh\theta}\,\psi(\cosh\theta)$ to $u''(\theta) = \big(\widetilde{R}(\theta) + \frac{1}{4} - \frac{1}{4\sinh^2\theta}\big) u(\theta)$, where $\widetilde{R}(\theta) := R(\cosh\theta)$.
+Shifting $\widetilde{R}$ by $+\frac{1}{3}$ absorbs the hyperbolic singularity residual $\frac{1}{4} - \frac{1}{4\sinh^2\theta} + \frac{1}{4\theta^2} \in (0, \frac{1}{3})$ cleanly into a Bessel-$I_0$ comparison equation.
+
+\begin{theorem}[Two-Sided Shifted Langer--\texorpdfstring{$I_0$}{I0} Gamow Enclosure and Conditional Unweighted \texorpdfstring{$I_0(\Phi)$}{I0(Phi)} Bound]\label{thm:langer-gamow}
+Let $\theta_* > 0$, and let $\psi \in C^2((1, \cosh\theta_*])$ satisfy~\eqref{eq:gamow-ode} with $\psi(1) = 1$, $\psi(\cosh\theta) > 0$ on $(0, \theta_*]$, and continuous right-hand limits $\psi(\cosh\theta) \to 1$, $\psi'(\cosh\theta) \to \psi'(1)$ as $\theta \to 0^+$.
+\begin{enumerate}
+  \item \emph{(Two-sided shifted Langer--$I_0$ bracket.)} Suppose $\widetilde{R}(\theta) = R(\cosh\theta) > 0$ is $C^2$ on $[0, \theta_*]$ with $\widetilde{R}' \le 0$ and $\widetilde{R}'' \le 0$.
+  Set $\Phi(\theta) := \int_0^\theta \sqrt{\widetilde{R}(s)}\,ds$ and $\Theta(\theta) := \int_0^\theta \sqrt{\widetilde{R}(s) + \frac{1}{3}}\,ds$.
+  Then for every $\theta \in (0, \theta_*]$,
+  \begin{equation}\label{eq:langer-bracket}
+    \sqrt{\frac{\Phi(\theta)}{\sqrt{\widetilde{R}(0)}\,\sinh\theta}}\, I_0\big(\Phi(\theta)\big)
+    \;\le\; \psi(\cosh\theta)
+    \;\le\; \big(\widetilde{R}(\theta) + \tfrac{1}{3}\big)^{-1/4}\sqrt{\frac{\Theta(\theta)}{\sinh\theta}}\, I_0\big(\Theta(\theta)\big).
+  \end{equation}
+  \item \emph{(Conditional unweighted $I_0(\Phi)$ lower bound under rapid decay.)} Suppose $\widetilde{R}(\theta) = g(\theta)^2$ with $g > 0$ differentiable on $(0, \theta_*]$, $g' \le 0$, finite right limit $g(0^+)$, and $\Phi(\theta) := \int_0^\theta g(s)\,ds$.
+  If on $(0, \theta_*]$ both the cubic phase inequality $\Phi(\theta) \le \theta g(\theta) - \frac{1}{3}\theta^2 g'(\theta)$ and the rapid-decay condition
+  \begin{equation}\label{eq:rapid-decay}
+    \theta\, g(\theta)^2 + 2 g(\theta) g'(\theta) \le 0
+  \end{equation}
+  hold, then for every $\theta \in (0, \theta_*]$,
+  \begin{equation}\label{eq:sharp-i0}
+    I_0\big(\Phi(\theta)\big) \le \psi(\cosh\theta).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We first verify two elementary hyperbolic inequalities valid for all $\theta > 0$:
+\begin{equation}\label{eq:hyp-aux}
+  -\frac{1}{4\theta^2} < \frac{1}{4} - \frac{1}{4\sinh^2\theta} \le \frac{1}{3} - \frac{1}{4\theta^2}, \qquad
+  \frac{\cosh\theta}{\sinh\theta} \le \frac{1}{\theta} + \frac{\theta}{3}.
+\end{equation}
+The first inequality follows from $\sinh\theta > \theta$ (since $(\sinh\theta - \theta)' = \cosh\theta - 1 > 0$).
+For the second, clearing denominators reduces $\frac{1}{3} - \frac{1}{4\theta^2} - (\frac{1}{4} - \frac{1}{4\sinh^2\theta}) \ge 0$ to $h_0(\theta) := (\theta^2 - 3)\sinh^2\theta + 3\theta^2 \ge 0$; four successive differentiations give $h_0(0) = h_0'(0) = h_0''(0) = h_0'''(0) = 0$ and $h_0^{(4)}(\theta) = 8\theta^2\cosh(2\theta) + 32\theta\sinh(2\theta) \ge 0$, so $h_0 \ge 0$.
+Similarly, $(\frac{1}{\theta} + \frac{\theta}{3}) - \frac{\cosh\theta}{\sinh\theta} = \frac{\theta^2\sinh\theta - 3\theta\cosh\theta + 3\sinh\theta}{3\theta\sinh\theta} \ge 0$ because the numerator vanishes at $0$ with derivative $\theta(\theta\cosh\theta - \sinh\theta) \ge 0$ (as $(\theta\cosh\theta - \sinh\theta)' = \theta\sinh\theta \ge 0$).
+
+Next, for $u(\theta) := \sqrt{\sinh\theta}\,\psi(\cosh\theta) > 0$ on $(0, \theta_*]$, differentiating twice using $\cosh^2\theta - 1 = \sinh^2\theta$ and~\eqref{eq:gamow-ode} gives $u''(\theta) = P_u(\theta) u(\theta)$ with $P_u(\theta) := \widetilde{R}(\theta) + \frac{1}{4} - \frac{1}{4\sinh^2\theta}$.
+From the power series for $I_0$ and $I_1$, we have $I_0(x) \ge 1 > 0$, $I_1(x) \ge 0$ ($x \ge 0$), $I_0' = I_1$, and $I_1'(x) = I_0(x) - I_1(x)/x$ for $x > 0$.
+Hence $B(x) := \sqrt{x}\,I_0(x)$ obeys $B''(x) = \big(1 - \frac{1}{4 x^2}\big) B(x)$ and $B'(x)/B(x) = \frac{1}{2x} + \frac{I_1(x)}{I_0(x)}$ on $(0, \infty)$.
+
+\emph{Part~(1), lower bound.} Let $g(\theta) := \sqrt{\widetilde{R}(\theta)} > 0$.
+Because $\widetilde{R}' \le 0$ and $\widetilde{R}'' \le 0$, we have $g' = \widetilde{R}'/(2g) \le 0$ and $g'' = (2\widetilde{R}\widetilde{R}'' - (\widetilde{R}')^2)/(4\widetilde{R}g) \le 0$ on $[0, \theta_*]$.
+Differentiating $\Phi(\theta) - \theta g(\theta)$ (derivative $-\theta g' \ge 0$) and $\theta g(\theta) - \frac{1}{2}\theta^2 g'(\theta) - \Phi(\theta)$ (derivative $-\frac{1}{2}\theta^2 g'' \ge 0$) from $\theta = 0$ gives
+\begin{equation}\label{eq:concave-phase}
+  \theta g(\theta) \le \Phi(\theta) \le \theta g(\theta) - \tfrac{1}{2}\theta^2 g'(\theta) \qquad (\theta \in [0, \theta_*]).
+\end{equation}
+Set $v_{\mathrm{lo}}(\theta) := g(0)^{-1/2} B(\Phi(\theta)) = \sqrt{\Phi(\theta)/g(0)}\,I_0(\Phi(\theta)) > 0$.
+Differentiating twice gives $v_{\mathrm{lo}}'' = P_{\mathrm{lo}} v_{\mathrm{lo}}$ with
+\[
+  P_{\mathrm{lo}}(\theta) = g(\theta)^2 - \frac{g(\theta)^2}{4\Phi(\theta)^2} + \left(\frac{1}{2\Phi(\theta)} + \frac{I_1(\Phi(\theta))}{I_0(\Phi(\theta))}\right) g'(\theta).
+\]
+Since $I_1/I_0 \ge 0$ and $g' \le 0$, the last term satisfies $(I_1/I_0) g' \le 0$.
+Moreover,~\eqref{eq:concave-phase} implies $4\Phi(\Phi - \theta g) \le -2\theta^2 \Phi g'$ and $(\Phi - \theta g)(3\Phi - \theta g) \ge 0$; subtracting the second inequality from the first yields $\Phi^2 \le \theta^2(g^2 - 2\Phi g')$, i.e., $-\frac{g^2}{4\Phi^2} + \frac{g'}{2\Phi} \le -\frac{1}{4\theta^2} < \frac{1}{4} - \frac{1}{4\sinh^2\theta}$ by~\eqref{eq:hyp-aux}.
+Thus $P_{\mathrm{lo}}(\theta) \le P_u(\theta)$ on $(0, \theta_*]$.
+As $\theta \to 0^+$, $\Phi(\theta)/\theta \to g(0)$, $\sinh(\theta)/\theta \to 1$, $I_0(\Phi(\theta)) \to 1$, $I_1(\Phi(\theta)) \to 0$, and $\psi(\cosh\theta) \to 1$, so $v_{\mathrm{lo}}(\theta)/u(\theta) \to 1$ and the Wronskian $W(v_{\mathrm{lo}}, u)(\theta) = v_{\mathrm{lo}} u' - v_{\mathrm{lo}}' u \to 0$.
+Because $W(v_{\mathrm{lo}}, u)' = (P_u - P_{\mathrm{lo}}) v_{\mathrm{lo}} u \ge 0$, we obtain $W(v_{\mathrm{lo}}, u) \ge 0$ on $(0, \theta_*]$, hence $(v_{\mathrm{lo}}/u)' = -W/u^2 \le 0$, so $v_{\mathrm{lo}}(\theta) \le u(\theta)$, which divides by $\sqrt{\sinh\theta}$ to yield the left inequality in~\eqref{eq:langer-bracket}.
+
+\emph{Part~(1), upper bound.} Let $S(\theta) := \widetilde{R}(\theta) + \frac{1}{3} > 0$, so $S' \le 0$, $S'' \le 0$, and $(\Theta(\theta) - \theta\sqrt{S(\theta)})' = -\theta S'/(2\sqrt{S}) \ge 0$ gives $\Theta(\theta) \ge \theta\sqrt{S(\theta)}$.
+Set $v_{\mathrm{up}}(\theta) := S(\theta)^{-1/4} B(\Theta(\theta)) > 0$.
+Differentiating twice gives $v_{\mathrm{up}}'' = P_{\mathrm{up}} v_{\mathrm{up}}$ where the cross-term $2(S^{-1/4})' B'(\Theta)\sqrt{S} + S^{-1/4} B'(\Theta)(\sqrt{S})' = 0$ cancels identically, leaving
+\[
+  P_{\mathrm{up}}(\theta) = S(\theta) - \frac{S(\theta)}{4\Theta(\theta)^2} + \frac{5 S'(\theta)^2}{16 S(\theta)^2} - \frac{S''(\theta)}{4 S(\theta)}.
+\]
+Since $\Theta^2 \ge \theta^2 S$ gives $-S/(4\Theta^2) \ge -1/(4\theta^2)$, and $5(S')^2/(16 S^2) \ge 0$, $-S''/(4 S) \ge 0$,~\eqref{eq:hyp-aux} yields
+\[
+  P_u(\theta) = \big(S(\theta) - \tfrac{1}{3}\big) + \tfrac{1}{4} - \frac{1}{4\sinh^2\theta} \le S(\theta) - \frac{1}{4\theta^2} \le P_{\mathrm{up}}(\theta).
+\]
+Again $u(\theta)/v_{\mathrm{up}}(\theta) \to 1$ and $W(u, v_{\mathrm{up}})(\theta) \to 0$ as $\theta \to 0^+$, while $W(u, v_{\mathrm{up}})' = (P_{\mathrm{up}} - P_u) u v_{\mathrm{up}} \ge 0$.
+Hence $(u/v_{\mathrm{up}})' \le 0$, giving $u(\theta) \le v_{\mathrm{up}}(\theta)$, which is the right inequality in~\eqref{eq:langer-bracket}.
+
+\emph{Part~(2).} Since $g > 0$ is nonincreasing, $\Phi(\theta) \ge \theta g(\theta) > 0$ on $(0, \theta_*]$.
+Define $w(\theta) := \sqrt{\sinh\theta}\,I_0(\Phi(\theta)) > 0$.
+Direct differentiation using $I_0' = I_1$ and $I_1' = I_0 - I_1/\Phi$ yields $w''(\theta) = P_w(\theta) w(\theta)$ where
+\[
+  P_w(\theta) = g(\theta)^2 + \frac{1}{4} - \frac{1}{4\sinh^2\theta}
+    + \left(\frac{\cosh\theta}{\sinh\theta} + \frac{g'(\theta)}{g(\theta)} - \frac{g(\theta)}{\Phi(\theta)}\right) g(\theta)\frac{I_1(\Phi(\theta))}{I_0(\Phi(\theta))}.
+\]
+We claim $\frac{\cosh\theta}{\sinh\theta} + \frac{g'}{g} \le \frac{g}{\Phi}$.
+By~\eqref{eq:hyp-aux}, it suffices to prove $\alpha(\theta) := \frac{1}{\theta} + \frac{\theta}{3} + \frac{g'}{g} \le \frac{g}{\Phi}$.
+If $\alpha(\theta) \le 0$, this is immediate because $g/\Phi > 0$.
+If $\alpha(\theta) > 0$, multiplying the assumed bound $\Phi \le \theta g - \frac{1}{3}\theta^2 g'$ by $\alpha(\theta)$ and applying the exact identity
+\[
+  \Big(\theta g - \tfrac{1}{3}\theta^2 g'\Big)\!\left(\frac{1}{\theta} + \frac{\theta}{3} + \frac{g'}{g}\right) - g
+  = \frac{\theta}{3 g}\big(\theta g^2 + 2 g g'\big) - \frac{\theta^2 g'}{9 g^2}\big(\theta g^2 + 3 g g'\big)
+\]
+shows $\Phi\alpha(\theta) \le g$, because $\theta g^2 + 2 g g' \le 0$ by~\eqref{eq:rapid-decay}, $g' \le 0$, and hence $\theta g^2 + 3 g g' \le \theta g^2 + 2 g g' \le 0$ while $-\theta^2 g'/(9 g^2) \ge 0$.
+Therefore $P_w(\theta) \le P_u(\theta)$ on $(0, \theta_*]$.
+As $\theta \to 0^+$, $w(\theta)/u(\theta) = I_0(\Phi(\theta))/\psi(\cosh\theta) \to 1$ and $W(w, u)(\theta) = \sinh\theta\big(I_0(\Phi)\sinh\theta\,\psi'(\cosh\theta) - I_1(\Phi)g(\theta)\psi(\cosh\theta)\big) \to 0$ (using the finite right limit $g(0^+)$).
+Sturm--Wronskian comparison gives $w(\theta) \le u(\theta)$, i.e., $I_0(\Phi(\theta)) \le \psi(\cosh\theta)$.
+\end{proof}
+
+\begin{remark}[Scope and Necessity of the Rapid-Decay Condition~\eqref{eq:rapid-decay}]\label{rem:rapid-decay}
+The unweighted lower bound~\eqref{eq:sharp-i0} is genuinely conditional on the rapid-decay inequality~\eqref{eq:rapid-decay} and cannot hold universally for arbitrary positive decreasing potentials:
+\begin{enumerate}
+  \item \emph{Constant potentials fail:} For $R \equiv 2$ (exact Legendre solution $\psi(t) = t$, $\psi(\cosh\theta) = \cosh\theta$), $g \equiv \sqrt{2}$, $g' \equiv 0$, so $\theta g^2 + 2 g g' = 2\theta > 0$ violates~\eqref{eq:rapid-decay}. Indeed, $\Phi(\theta) = \sqrt{2}\,\theta$ gives $I_0(\sqrt{2}) = 1.566083\ldots > 1.543081\ldots = \cosh 1 = \psi(\cosh 1)$, so $I_0(\Phi) \le \psi$ fails, whereas the two-sided shifted bracket~\eqref{eq:langer-bracket} holds with lower ratio $0.9362$ and upper ratio $1.0008$: $\cosh 1 \in [1.444637,\, 1.544298]$.
+  \item \emph{Exact Slepian PSWF threshold $t_* \le \sqrt{3}$:} For the 1D PSWF forbidden zone $R(\cosh\theta) = c^2(t_*^2 - \cosh^2\theta) = g(\theta)^2$ ($1 < t_* = \cosh\theta_*$), we have $2 g g' = \widetilde{R}' = -2 c^2 \cosh\theta \sinh\theta$, so
+  \[
+    \theta g(\theta)^2 + 2 g(\theta) g'(\theta) = c^2 \theta\left(t_*^2 - \cosh^2\theta - 2\cosh\theta\,\frac{\sinh\theta}{\theta}\right).
+  \]
+  As $\theta \to 0^+$, the parenthesis tends to $t_*^2 - 3$. Since $\cosh\theta \ge 1$ and $\sinh\theta/\theta \ge 1$ for all $\theta > 0$, condition~\eqref{eq:rapid-decay} holds on $(0, \theta_*)$ \emph{if and only if} $1 < t_* \le \sqrt{3}$.
+  (The companion cubic phase inequality $\Phi(\theta) \le \theta g(\theta) - \frac{1}{3}\theta^2 g'(\theta)$ also holds on $(0, \theta_*)$, and because $g(\theta_*) = 0$ one applies Theorem~\ref{thm:langer-gamow}(2) on $(0, \theta_* - \varepsilon]$ and passes to $\varepsilon \to 0^+$ by continuity.)
+  Direct numerical integration confirms that $I_0(\Phi(\theta)) \le \psi(\cosh\theta)$ fails for $t_* > \sqrt{3}$: at $c = 1$, $\min_{\theta \in (0,\theta_*]}\psi(\cosh\theta)/I_0(\Phi(\theta))$ drops to $0.9994$ at $t_* = 2.0$, $0.9899$ at $t_* = 2.5$, and $0.9235$ at $t_* = 4.0$.
+  For all $t_* > 1$, the unconditional two-sided bracket~\eqref{eq:langer-bracket} applies without restriction.
+\end{enumerate}
+\end{remark}
+
+\subsection{Upgraded Closed-Form Slepian Gamow Tunneling Phase Bounds}
+
+For the 1D PSWF forbidden zone $R(t) = c^2(t_*^2 - t^2)$ ($1 < t_* = \cosh\theta_*$), the exact tunneling phase $\Phi(\theta_*) = c\int_0^{\theta_*} \sqrt{t_*^2 - \cosh^2\theta}\,d\theta$ is an incomplete elliptic integral.
+Combining the rational $\arctan$ ceiling (asymptotically exact as $t_* \to 1^+$) with the elementary envelope $\sqrt{t_*^2 - \cosh^2\theta} \le \sqrt{t_*^2 - 1} < t_*$ (asymptotically exact as $t_* \to \infty$) yields a closed-form bracket whose two sides are both asymptotically exact as $t_* \to 1^+$ ($L/\Phi \to 1$ and $U/\Phi \to 1$), and as $t_* \to \infty$ gives an asymptotically exact upper bound ($U/\Phi \to 1$) alongside a lower bound capturing the exact $O(c t_* \ln(2 t_*))$ scaling order with asymptotic ratio $L/\Phi \to \pi/4$:
+
+\begin{theorem}[Upgraded Closed-Form Slepian Gamow Tunneling Phase Bounds]\label{thm:slepian-phase}
+For every $c > 0$, $t_* > 1$, $\theta_* > 0$ with $\cosh\theta_* = t_*$, and $\Phi(\theta_*) := c\int_0^{\theta_*} \sqrt{t_*^2 - \cosh^2\theta}\,d\theta$,
+\begin{equation}\label{eq:slepian-phase}
+  \frac{\pi}{4}\,c\sqrt{t_*^2 - 1}\,\theta_*
+  \;\le\; \Phi(\theta_*)
+  \;\le\; \min\!\left(c\sqrt{t_*^2 - 1}\,\theta_*,\;\frac{\pi}{2}\,c\,\frac{t_*^2 - 1}{\sqrt{t_*} + 1}\right)
+  \;\le\; \min\!\left(c t_* \theta_*,\;\frac{\pi}{2}\,c\,\frac{t_*^2 - 1}{\sqrt{t_*} + 1}\right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $\Phi(\theta) := c\int_0^\theta \sqrt{t_*^2 - \cosh^2 s}\,ds$ on $[0, \theta_*]$, so $\Phi(0) = 0$ and $\Phi'(\theta) = c\sqrt{t_*^2 - \cosh^2\theta}$.
+Since $\cosh\theta_* = t_*$, $\sinh\theta_* = \sqrt{t_*^2 - 1} > 0$.
+
+\emph{Lower bound.} Because $(\sinh\theta / \theta)' = (\theta\cosh\theta - \sinh\theta)/\theta^2 \ge 0$ on $(0, \infty)$, we have $\frac{\sinh\theta}{\sinh\theta_*} \le \frac{\theta}{\theta_*}$ for all $\theta \in [0, \theta_*]$.
+Using $t_*^2 - \cosh^2\theta = \sinh^2\theta_* - \sinh^2\theta = \sinh^2\theta_*\big(1 - (\sinh\theta/\sinh\theta_*)^2\big)$, it follows that
+\[
+  \Phi'(\theta) = c\sinh\theta_*\sqrt{1 - \left(\frac{\sinh\theta}{\sinh\theta_*}\right)^2}
+  \ge c\sinh\theta_*\sqrt{1 - \left(\frac{\theta}{\theta_*}\right)^2} = F_{\mathrm{lo}}'(\theta),
+\]
+where $F_{\mathrm{lo}}(\theta) := \frac{1}{2} c\sinh\theta_*\Big(\theta\sqrt{1 - (\theta/\theta_*)^2} + \theta_*\arcsin(\theta/\theta_*)\Big)$.
+Since $\Phi(0) = F_{\mathrm{lo}}(0) = 0$, integrating over $[0, \theta_*]$ gives $\Phi(\theta_*) \ge F_{\mathrm{lo}}(\theta_*) = \frac{\pi}{4} c\sqrt{t_*^2 - 1}\,\theta_*$.
+
+\emph{Elementary upper bounds (large-$t_*$ regime).} For every $\theta \in [0, \theta_*]$, $\cosh\theta \ge 1$ gives $t_*^2 - \cosh^2\theta \le t_*^2 - 1 < t_*^2$.
+Integrating $c\sqrt{t_*^2 - \cosh^2\theta} \le c\sqrt{t_*^2 - 1} \le c t_*$ over $[0, \theta_*]$ immediately gives $\Phi(\theta_*) \le c\sqrt{t_*^2 - 1}\,\theta_* \le c t_* \theta_*$.
+
+\emph{Rational upper bound (small-$t_*$ regime).} For $\theta \in [0, \theta_*)$, define $u(\theta) := \frac{\sinh\theta}{\sqrt{t_*^2 - \cosh^2\theta}}$ and
+\[
+  F_{\mathrm{up}}(\theta) := c(t_* + 1)\Big(\sqrt{t_*}\arctan\!\big(\sqrt{t_*}\,u(\theta)\big) - \arctan\big(u(\theta)\big)\Big).
+\]
+Direct differentiation using $\cosh^2\theta - \sinh^2\theta = 1$ gives $u'(\theta) = \frac{(t_*^2-1)\cosh\theta}{(t_*^2-\cosh^2\theta)^{3/2}}$, $1 + t_* u(\theta)^2 = \frac{(t_*-1)(\cosh^2\theta + t_*)}{t_*^2 - \cosh^2\theta}$, $1 + u(\theta)^2 = \frac{t_*^2 - 1}{t_*^2 - \cosh^2\theta}$, and hence
+\[
+  F_{\mathrm{up}}'(\theta) = c\sqrt{t_*^2 - \cosh^2\theta}\,\frac{(t_* + 1)\cosh\theta}{\cosh^2\theta + t_*}.
+\]
+For every $\theta \in (0, \theta_*)$, $1 \le \cosh\theta < t_*$ implies $(t_* - \cosh\theta)(\cosh\theta - 1) \ge 0$, which rearranges to $(t_* + 1)\cosh\theta \ge \cosh^2\theta + t_*$.
+Therefore $F_{\mathrm{up}}'(\theta) \ge \Phi'(\theta)$ on $(0, \theta_*)$ with $F_{\mathrm{up}}(0) = \Phi(0) = 0$, so $\Phi(b) \le F_{\mathrm{up}}(b)$ for every $b \in (0, \theta_*)$.
+As $b \to \theta_*^-$, $u(b) \to +\infty$, both $\arctan$ terms tend to $\frac{\pi}{2}$, and by continuity of $\Phi$,
+\[
+  \Phi(\theta_*) \le \lim_{b \to \theta_*^-} F_{\mathrm{up}}(b) = \frac{\pi}{2}\,c(t_* + 1)(\sqrt{t_*} - 1) = \frac{\pi}{2}\,c\,\frac{t_*^2 - 1}{\sqrt{t_*} + 1}.
+\]
+Combining the two upper bounds yields~\eqref{eq:slepian-phase}.
+\end{proof}
+
+Table~\ref{tab:gamow} shows $60$-digit FLINT/Arb cross-checks of Theorem~\ref{thm:slepian-phase} at $c = 1$.
+The rational bound $\frac{\pi}{2}c\frac{t_*^2-1}{\sqrt{t_*}+1}$ wins up to the crossover $t_* \approx 4.306$ (within $0.06\%$ at $t_* = 1.1$ and $3.2\%$ at $t_* = 2.0$), where the elementary bound $c\sqrt{t_*^2-1}\,\theta_*$ takes over (and $c t_* \theta_*$ takes over at $t_* \approx 4.731$).
+This eliminates the $O(t_*^{3/2})$ blowup of the rational term alone, guaranteeing a uniform upper-to-lower ratio $U/L \le 4/\pi \approx 1.273$ across all $t_* > 1$, with upper-bound asymptotic exactness $U/\Phi \to 1$ and lower-bound ratio $L/\Phi \to \pi/4 \approx 0.7854$ as $t_* \to \infty$ (since $\theta_* = \ln(t_* + \sqrt{t_*^2-1}) \sim \ln(2 t_*)$).
+
+\begin{table}[t]
+\centering
+\caption{60-digit FLINT/Arb verification of the upgraded Slepian Gamow phase bounds~\eqref{eq:slepian-phase} at $c = 1$, comparing the lower bound $L = \frac{\pi}{4}\sqrt{t_*^2-1}\,\theta_*$, the exact integral $\Phi(\theta_*)$, and the upgraded upper bound $U = \min\big(\sqrt{t_*^2-1}\,\theta_*,\,\frac{\pi}{2}\frac{t_*^2-1}{\sqrt{t_*}+1}\big)$ (with $U_{\mathrm{lin}} = \min\big(t_*\theta_*,\,\frac{\pi}{2}\frac{t_*^2-1}{\sqrt{t_*}+1}\big)$).}
+\label{tab:gamow}
+\vspace{-0.4em}
+\small
+\begin{tabular}{@{}rcccccc@{}}
+\toprule
+$t_*$ & Lower $L$ & Exact $\Phi(\theta_*)$ & Upgraded $U$ & $U_{\mathrm{lin}}$ & $L/\Phi$ & $U/\Phi$ \\
+\midrule
+$1.1$  & $0.15964671$ & $0.16091197$ & $0.16100439$ & $0.16100439$ & $0.9921$ & $1.0006$ \\
+$1.5$  & $0.84510598$ & $0.87318218$ & $0.88257105$ & $0.88257105$ & $0.9678$ & $1.0108$ \\
+$2.0$  & $1.79152305$ & $1.89091924$ & $1.95193543$ & $1.95193543$ & $0.9474$ & $1.0323$ \\
+$5.0$  & $8.82047355$ & $9.82805133$ & $11.23057572$ & $11.46215835$ & $0.8975$ & $1.1427$ \\
+$10.0$ & $23.39087834$ & $26.79643818$ & $29.78219128$ & $29.93222846$ & $0.8729$ & $1.1114$ \\
+\bottomrule
+\end{tabular}
+\vspace{-0.6em}
+\end{table}
+
+\section{Formal Verification Architecture and Numerical Cross-Checks}\label{sec:verification}
+
+Every numbered theorem, proposition, and corollary in Sections~\ref{sec:confluent}--\ref{sec:gamow}, together with Remark~\ref{rem:heun-obstruction}, is formally verified end-to-end in Lean~4 (\code{leanprover/lean4:v4.36.0}, pinned Mathlib \code{v4.36.0}) with \code{autoImplicit = false}, zero \code{sorry}, zero custom axioms, zero axiomatic wrappers, and strictly the three standard Lean axioms \code{[propext, Classical.choice, Quot.sound]}.
+(Explanatory Remark~\ref{rem:rapid-decay}, which documents the $t_* \le \sqrt{3}$ boundary and numerical failure examples for Theorem~\ref{thm:langer-gamow}(2), is cross-checked in \code{scripts/verify\_flint.py}, while its positive Legendre-$P_1$ bracket is also formalized internally in \code{Foundations/SturmWronskian.lean}.)
+The $22$ specification declarations are partitioned across two disjoint parallel comparator shards (Table~\ref{tab:shards}), accompanied by \code{lean/Headline.lean}, whose four flagship theorems are stated directly in raw Mathlib primitives with zero custom definitions for rapid auditing.
+The canonical archival repository is:
+\begin{itemize}
+  \item \emph{Repository:} {\small\url{https://github.com/syz51/scalar-split-dsp-heun-gamow}}
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Summary of the two sharded 5-kernel Lean~4 verification packages ($22$ comparator-checked theorems plus $4$ raw-Mathlib \code{Headline.lean} flagship theorems).}
+\label{tab:shards}
+\vspace{-0.4em}
+\small
+\begin{tabular}{@{}llcl@{}}
+\toprule
+Shard & Config & Theorems & Scope Covered \\
+\midrule
+Scalar & \code{comparator-scalar.json} & $16$ & Thms.~\ref{thm:sdsp-master}, \ref{thm:heun-confluent}, \ref{thm:jacobi}, \ref{thm:general-heun}, Cor.~\ref{cor:four-families}, Rem.~\ref{rem:heun-obstruction}, Prop.~\ref{prop:whittaker-hill} \\
+Gamow  & \code{comparator-gamow.json}  & $6$  & Thms.~\ref{thm:hyperbolic-sdsp}, \ref{thm:langer-gamow}, \ref{thm:slepian-phase}, Prop.~\ref{prop:sturm-bridge} \\
+\bottomrule
+\end{tabular}
+\vspace{-0.6em}
+\end{table}
+
+Each shard is verified in clean, unmodified upstream GitHub Actions CI across \textbf{five independent Lean kernels in three languages}:
+(1) the official C++ Lean kernel inside \code{bwrap}-sandboxed \code{lake comparator}, \code{lake build --wfail}, \code{leanchecker}, and \code{leanchecker-paranoid};
+(2) the Rust kernel \code{nanoda\_bin} (\code{ammkrn/nanoda\_lib}) inside sandboxed \code{lake comparator};
+(3) the Aeneas-verified Rust checker \code{con-ron --verified} on SHA-256-verified NDJSON proof exports;
+(4) the formally verified Lean checker \code{con-leche --verified} on the same exports; and
+(5) Mario Carneiro's pure-Lean kernel \code{lean4lean --fresh Headline} replaying the full transitive closure.
+A complete 1-to-1 mapping from every printed result to its Lean~4 declaration appears in \code{lean/INDEX.md}, and every modeling convention (all Bucket~A representation choices, with zero Bucket~B statement weakenings) is logged in \code{lean/DEPARTURES.md}.
+Independently, \code{scripts/verify\_flint.py} runs $60$-digit FLINT/Arb ball-arithmetic and exact SymPy cross-checks reproducing Tables~\ref{tab:scalar-comparison}--\ref{tab:gamow}, the algebraic splitting identities, and the Remark~\ref{rem:rapid-decay} counterexamples.
+
+\section*{Acknowledgments and Transparency Disclosure}
+
+The author conceived the overarching research program, designed and engineered the automated research, formal-audit, and multi-kernel verification workflow, chose the research direction and publication scope, directed the AI agents, and takes responsibility for the release and its formal-verification pipeline.
+Large-language-model agents (Gemini~4 Neon via Antigravity) carried out the mathematical derivations, literature and primary-source checks, Lean~4 formalization, Python/FLINT verification scripts, LaTeX manuscript drafting, and isolated adversarial referee audits.
+The author did not independently hand-verify every mathematical proof step on paper; instead, mathematical soundness rests on end-to-end machine checking of every numbered theorem, proposition, and corollary (plus Remark~\ref{rem:heun-obstruction}) directly from standard Mathlib definitions across the five independent Lean~4 kernels listed in Section~\ref{sec:verification}, whose exact theorem statements can be audited directly in the companion Lean~4 specification files (\code{lean/ScalarSplitDSP/Defs.lean}, \code{lean/Statement*.lean}, and \code{lean/Headline.lean}).
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}
