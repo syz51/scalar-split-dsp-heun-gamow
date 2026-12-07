@@ -1,9 +1,10 @@
 # Scalar Split-Potential Dual Sonin–Pólya Theory: Confluent and General Heun Exterior Decay and Two-Sided Shifted Langer–I₀ Gamow Tunneling Bounds
 
 [![Verification](https://github.com/syz51/scalar-split-dsp-heun-gamow/actions/workflows/verify.yml/badge.svg)](https://github.com/syz51/scalar-split-dsp-heun-gamow/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24945381.svg)](https://doi.org/10.5281/zenodo.24945381)
 [![License: MIT / CC-BY-4.0](https://img.shields.io/badge/License-MIT%20%2F%20CC--BY--4.0-blue.svg)](LICENSE)
 
-**[Read the Paper (PDF)](paper/scalar-split-dsp-heun-gamow.pdf)** · [Yizhe Sun](https://orcid.org/0009-0005-6505-5461) (2026)
+**[Read the Paper (PDF)](paper/scalar-split-dsp-heun-gamow.pdf)** · **[Zenodo Preprint (`v1.0.0`)](https://doi.org/10.5281/zenodo.24945381)** · [Yizhe Sun](https://orcid.org/0009-0005-6505-5461) (2026)
 
 This repository contains the LaTeX source, end-to-end Mathlib-closed Lean 4 formalization (`leanprover/lean4:v4.36.0`, verified across five independent Lean kernels in three languages — start with [`lean/Headline.lean`](lean/Headline.lean) or [`lean/StatementScalar.lean`](lean/StatementScalar.lean) / [`lean/StatementGamow.lean`](lean/StatementGamow.lean)), and 60-digit FLINT / SymPy verification suite.
 
@@ -43,7 +44,7 @@ scalar-split-dsp-heun-gamow/
 │   └── scalar-split-dsp-heun-gamow.pdf
 ├── lean/
 │   ├── lean-toolchain                # leanprover/lean4:v4.36.0
-│   ├── lakefile.toml                 # autoImplicit = false; exports Solution*, Statement*, Headline
+│   ├── lakefile.toml                 # autoImplicit = false; Solution*, Statement*, Headline
 │   ├── lake-manifest.json
 │   ├── comparator-scalar.json        # Shard 1: 16 scalar/Heun/Jacobi/Whittaker-Hill theorems
 │   ├── comparator-gamow.json         # Shard 2: 6 hyperbolic/Langer-I0/Slepian phase theorems
