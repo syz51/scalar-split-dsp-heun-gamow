@@ -14,10 +14,10 @@ import Mathlib.Tactic
 import ScalarSplitDSP.Defs
 
 /-!
-# Proof-Free Theorem Specification — Shard 1: Scalar Split-DSP, Confluent & General Heun, Jacobi, Whittaker–Hill
+# Proof-Free Theorem Specification — Shard 1: Scalar Split-DSP, Confluent & General Heun, Asymmetric Jacobi
 
-All 16 scalar exterior-decay, turning-point ceiling, Asymmetric Jacobi, General Heun `s = log x`
-non-asymptotic constant, Whittaker–Hill, and obstruction theorems stated directly from
+All 10 original Table-A scalar exterior-decay, turning-point ceiling, Asymmetric Jacobi, and
+six-parameter General Heun `s = log x` non-asymptotic constant theorems stated directly from
 `ScalarSplitDSP.Defs` and standard Mathlib primitives.
 -/
 
@@ -82,38 +82,6 @@ theorem dual_sonin_polya_exterior_decay_c2 {c s t : ℝ} {ψ : ℝ → ℝ}
       (2 ≤ c → 2 ≤ t → |ψ t| ≤ (2116 : ℝ) / 1000 / t * |ψ 1|) := by
   sorry
 
-theorem heun_gamow_strict_increase_near_one {c χ γ κ : ℝ} {ψ : ℝ → ℝ}
-    (hΔ : heunDelta c χ γ κ < 0) (hψ1 : ψ 1 ≠ 0)
-    (hsol : SolvesConfluentHeunODE c χ γ κ ψ) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ t ∈ Set.Ioo 1 (1 + δ), |ψ 1| < |ψ t| := by
-  sorry
-
-theorem slepian_ball_gpswf_exterior_decay_c2 {c χ ν t₀ t : ℝ} {d : ℕ} {φ : ℝ → ℝ}
-    (hc : 0 < c) (hΔ : 0 ≤ heunDelta c χ 0 (ν ^ 2 - 1 / 4))
-    (hσ : 0 ≤ heunSigma c 0 (ν ^ 2 - 1 / 4)) (ht₀ : 1 < t₀) (ht : 1 < t)
-    (hsol : SolvesConfluentHeunODE c χ 0 (ν ^ 2 - 1 / 4) φ) :
-    let Φ : ℝ → ℝ := fun x => x ^ (-(((d : ℝ) - 1) / 2)) * φ x
-    |Φ t| ≤ heunSDSPConst c χ 0 (ν ^ 2 - 1 / 4) t₀ /
-      (t ^ (((d : ℝ) - 1) / 2) * Real.sqrt (t ^ 2 - 1)) * |Φ 1| := by
-  sorry
-
-theorem clifford_pswf_exterior_decay_c2 {cCl χ ν t₀ t : ℝ} {φ : ℝ → ℝ}
-    (hcCl : 0 < cCl)
-    (hΔ : 0 ≤ heunDelta (2 * Real.pi * cCl) χ 0 (ν ^ 2 - 1 / 4))
-    (hσ : 0 ≤ heunSigma (2 * Real.pi * cCl) 0 (ν ^ 2 - 1 / 4))
-    (ht₀ : 1 < t₀) (ht : 1 < t)
-    (hsol : SolvesConfluentHeunODE (2 * Real.pi * cCl) χ 0 (ν ^ 2 - 1 / 4) φ) :
-    |φ t| ≤ heunSDSPConst (2 * Real.pi * cCl) χ 0 (ν ^ 2 - 1 / 4) t₀ /
-      Real.sqrt (t ^ 2 - 1) * |φ 1| := by
-  sorry
-
-theorem two_center_coulomb_h2plus_exterior_decay_c2 {c χ γ t₀ t : ℝ} {ψ : ℝ → ℝ}
-    (hc : 0 < c) (hΔ : 0 ≤ heunDelta c χ γ 0) (hσ : 0 ≤ heunSigma c γ 0)
-    (ht₀ : 1 < t₀) (ht : 1 < t)
-    (hsol : SolvesConfluentHeunODE c χ γ 0 ψ) :
-    |ψ t| ≤ heunSDSPConst c χ γ 0 t₀ / Real.sqrt (t ^ 2 - 1) * |ψ 1| := by
-  sorry
-
 theorem jacobi_stage1_E0_le {c χ α β : ℝ} {φ : ℝ → ℝ}
     (hc : 0 < c) (hΔ : 0 ≤ c ^ 2 - χ) (hα : -1 / 2 ≤ α)
     (hβ : (-1 / 2 ≤ β) ∨ (-1 < β ∧ 0 ≤ χ))
@@ -124,8 +92,13 @@ theorem jacobi_stage1_E0_le {c χ α β : ℝ} {φ : ℝ → ℝ}
 
 theorem jacobi_stage1_alpha_obstruction {c χ α β : ℝ}
     (hc : 0 < c) (hΔ : 0 < c ^ 2 - χ) (hα : α < -1 / 2) :
-    ∃ t : ℝ, 1 < t ∧
-      (2 * α + 1) / (t - 1) + (2 * β + 1) / (t + 1) + 2 * c ^ 2 * t / (c ^ 2 * t ^ 2 - χ) < 0 := by
+    (∃ ε : ℝ, 0 < ε ∧ ∀ t ∈ Set.Ioc (1 : ℝ) (1 + ε),
+      (2 * α + 1) / (t - 1) + (2 * β + 1) / (t + 1) + 2 * c ^ 2 * t / (c ^ 2 * t ^ 2 - χ) < 0) ∧
+    (∀ {φ : ℝ → ℝ}, -1 < α → φ 1 ≠ 0 → SolvesAsymJacobiODE c χ α β φ →
+      let φ' : ℝ → ℝ := derivWithin φ (Set.Ici 1)
+      let E0 : ℝ → ℝ := fun x => (φ x) ^ 2 + (x ^ 2 - 1) / (c ^ 2 * x ^ 2 - χ) * (φ' x) ^ 2
+      ∃ δ : ℝ, 0 < δ ∧ ∀ t ∈ Set.Ioc (1 : ℝ) (1 + δ),
+        (∃ d : ℝ, HasDerivAt E0 d t ∧ 0 < d) ∧ (φ 1) ^ 2 < E0 t) := by
   sorry
 
 theorem jacobi_sdsp_exterior_decay_c2 {c χ α β t₀ t : ℝ} {φ : ℝ → ℝ}
@@ -180,19 +153,6 @@ theorem general_heun_exterior_decay_c2 {a q apb μ γ δ x₀ x : ℝ} {u : ℝ 
     let s₀ : ℝ := Real.log x₀
     x ^ (γ - 1) * (x - 1) ^ δ * (x - a) ^ ε * (u x) ^ 2 ≤
       (Ptilde s₀ * (W s₀) ^ 2 + (W' s₀) ^ 2) / (Pplus s₀ + μ ^ 2) := by
-  sorry
-
-theorem general_heun_inter_singularity_obstruction {a ε : ℝ} (ha : 1 < a)
-    (hε : ε < 0 ∨ 2 < ε) (M : ℝ) :
-    ∃ x : ℝ, 1 < x ∧ x < a ∧ ε * (2 - ε) / 4 / (a - x) ^ 2 < M := by
-  sorry
-
-theorem whittaker_hill_sdsp_bound_c2 {a b c v : ℝ} {w w' : ℝ → ℝ}
-    (hb : 0 ≤ b) (hc : 0 ≤ c) (hΛ : 0 < a - b - 7 * c) (hv : v ∈ Set.Icc (0 : ℝ) (Real.pi / 2))
-    (hw : ∀ s ∈ Set.Icc (0 : ℝ) (Real.pi / 2), HasDerivAt w (w' s) s)
-    (hw' : ∀ s ∈ Set.Icc (0 : ℝ) (Real.pi / 2),
-      HasDerivAt w' (-(a + b * Real.cos (2 * s) + c * Real.cos (4 * s)) * w s) s) :
-    (w v) ^ 2 ≤ ((a + b + c) * (w 0) ^ 2 + (w' 0) ^ 2) / (a - b - 7 * c) := by
   sorry
 
 end ScalarSplitDSP

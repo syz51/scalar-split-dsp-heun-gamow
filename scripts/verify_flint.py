@@ -159,14 +159,21 @@ def verify_section3_jacobi_general_heun_whittaker_hill() -> None:
     assert sp.simplify(x_s**2 * P_heun - sp.Rational(1, 4) - P_tilde) == 0, "General Heun Euler identity failed!"
     print("  Exact SymPy General Heun Euler-Liouville identity x^2 P_Heun - 1/4 = P_tilde  [OK]")
 
-    # Whittaker-Hill trigonometric split identity & concrete example (a=30, b=2, c=2)
+    # Whittaker-Hill trigonometric split identity & concrete example (a=30, b=2, c=2) vs. piecewise Sonin-Polya
     av, bv, cv, v_s = sp.symbols("a b c v")
     wh_lhs = av + bv * sp.cos(2 * v_s) + cv * sp.cos(4 * v_s)
     wh_rhs = (av + bv + cv) - (2 * bv + 8 * cv) * sp.sin(v_s) ** 2 + 8 * cv * sp.sin(v_s) ** 4
     assert sp.simplify(sp.trigsimp(wh_lhs - wh_rhs)) == 0, "Whittaker-Hill trig split failed!"
     wh_ratio = arb(30 + 2 + 2) / arb(30 - 2 - 14)
     assert abs(wh_ratio - arb(17) / arb(7)) < arb("1e-50")
-    print(f"  Whittaker-Hill exact sin^2/sin^4 split & (30,2,2) ratio = {wh_ratio.str(12)} = 17/7  [OK]")
+    wh_pmin = arb(111) / arb(4)  # minimum at sin^2(v_*) = 5/8
+    wh_piecewise_sp = arb(34) / wh_pmin
+    wh_tv_gronwall = arb(34) * arb(30) / (wh_pmin**2)
+    assert wh_piecewise_sp < wh_tv_gronwall < wh_ratio
+    print(
+        f"  Whittaker-Hill (30,2,2): Split-DSP = {wh_ratio.str(8)} (17/7) vs. "
+        f"piecewise SP = {wh_piecewise_sp.str(8)}, TV-Gronwall = {wh_tv_gronwall.str(8)}  [OK]"
+    )
 
 
 def verify_section4_gamow_langer_and_slepian_phase() -> None:
@@ -221,18 +228,13 @@ def verify_section4_gamow_langer_and_slepian_phase() -> None:
         lo_bound = (arb.pi() / 4) * (ts**2 - 1).sqrt() * theta_s
         hi_rat = (arb.pi() / 2) * (ts**2 - 1) / (ts.sqrt() + 1)
         hi_sq = (ts**2 - 1).sqrt() * theta_s
-        hi_ts = ts * theta_s
         hi_min_sq = min(hi_sq, hi_rat)
-        hi_min_ts = min(hi_ts, hi_rat)
         assert lo_bound < phi_num, f"Lower phase bound failed at t_*={ts_str}"
-        assert phi_num < hi_min_sq, f"Upgraded sqrt-min phase bound failed at t_*={ts_str}"
-        assert phi_num < hi_min_ts, f"Upgraded linear-min phase bound failed at t_*={ts_str}"
-        assert hi_sq < hi_ts, f"Expected sqrt(t_*^2 - 1) * theta_* < t_* * theta_* at t_*={ts_str}"
+        assert phi_num < hi_min_sq, f"Upper phase bound failed at t_*={ts_str}"
         print(
             f"    t_*={ts_str:>4s}: lo={float(lo_bound):.8f} < Phi={float(phi_num):.8f} < "
-            f"min_sq={float(hi_min_sq):.8f} <= min_t={float(hi_min_ts):.8f} "
-            f"(lo/Phi={float(lo_bound/phi_num):.4f}, min_sq/Phi={float(hi_min_sq/phi_num):.4f}, "
-            f"min_t/Phi={float(hi_min_ts/phi_num):.4f})"
+            f"U={float(hi_min_sq):.8f} "
+            f"(lo/Phi={float(lo_bound/phi_num):.4f}, U/Phi={float(hi_min_sq/phi_num):.4f})"
         )
 
 

@@ -25,7 +25,7 @@ import ScalarSplitDSP.Closure.ScalarConfluentHeunClosure
 
 import ScalarSplitDSP.Defs
 /-!
-# End-to-End C² Closure for Hyperbolic Split-DSP & Shifted Langer–`I₀` Gamow Bounds (Theorems 8, 10(1), Proposition 9)
+# End-to-End C² Closure for Hyperbolic Split-DSP & Shifted Langer–`I₀` Gamow Bounds (Proposition 10, Theorem 11(1))
 
 Eliminates every pure-Mathlib and pre-integrated assumption in Parts 3–4 of
 `GeneralHeunAndGamow.lean`:
@@ -33,9 +33,7 @@ Eliminates every pure-Mathlib and pre-integrated assumption in Parts 3–4 of
 1. **Standalone Pure-Mathlib Two-Sided Hyperbolic Split-DSP (`hyperbolic_sdsp_two_sided_bounds`):**
    Proves finite-interval two-sided monotonicity and the explicit amplitude envelope
    `w(t)^2 ≤ exp(2 (Φ t - Φ a)) H(a) / (Q₊(a) + Λ₊)`.
-2. **Unified Constant-Cap Hyperbolic and Linear Sturm Bridge (`constant_cap_linear_bridge`, `constant_cap_sturm_bridge`):**
-   Extends `constant_cap_hyperbolic_bridge` (`M > 0`) to the degenerate linear `M = 0` limit.
-3. **End-to-End `C²` Two-Sided Shifted Langer–`I₀` Gamow Theorem (`gamow_langer_two_sided_c2`):**
+2. **End-to-End `C²` Two-Sided Shifted Langer–`I₀` Gamow Theorem (`gamow_langer_two_sided_c2`):**
    Directly from pointwise `HasDerivAt` (`ψ, ψ'`) and `𝓝[>] 0` boundary-limit hypotheses for
    `((t^2 - 1) ψ')' - R(t) ψ = 0` on `(1, cosh θs]` with `ψ 1 = 1` and concave decreasing
    `R̃ = R ∘ cosh > 0`, derives the Liouville ODE, concavity phase bounds, exact `0⁺` ratio/Wronskian
@@ -155,64 +153,7 @@ theorem hyperbolic_sdsp_two_sided_bounds
   rw [le_div_iff₀ hDpa]
   linarith
 
-/-! ## Part 2: Linear `M = 0` Limit & Unified Constant-Cap Hyperbolic/Linear Sturm Bridge -/
-
-/-- **Constant-Cap Linear Bridge (`M = 0` Limit of Proposition 9):**
-If `u > 0` solves `u''(t) = P_u(t) u(t)` with `P_u(t) ≤ 0` on `[θ₁, θ₂]` and
-`u'(θ₁) / u(θ₁) ≤ λ₁` (`0 ≤ λ₁`), then `u(θ₂) ≤ u(θ₁) * (1 + λ₁ * (θ₂ - θ₁))`. -/
-theorem constant_cap_linear_bridge
-    {u u' Pu : ℝ → ℝ} {θ₁ θ₂ lam₁ : ℝ}
-    (hθ : θ₁ ≤ θ₂) (hlam : 0 ≤ lam₁)
-    (hu_pos : ∀ t ∈ Icc θ₁ θ₂, 0 < u t)
-    (hu : ∀ t ∈ Icc θ₁ θ₂, HasDerivAt u (u' t) t)
-    (hu' : ∀ t ∈ Icc θ₁ θ₂, HasDerivAt u' (Pu t * u t) t)
-    (hP_le : ∀ t ∈ Icc θ₁ θ₂, Pu t ≤ 0)
-    (hinit : u' θ₁ / u θ₁ ≤ lam₁) :
-    u θ₂ ≤ u θ₁ * (1 + lam₁ * (θ₂ - θ₁)) := by
-  let v : ℝ → ℝ := fun t => u θ₁ * (1 + lam₁ * (t - θ₁))
-  let v' : ℝ → ℝ := fun _ => u θ₁ * lam₁
-  have hu1_pos : 0 < u θ₁ := hu_pos θ₁ ⟨le_rfl, hθ⟩
-  have hv_pos : ∀ t ∈ Icc θ₁ θ₂, 0 < v t := fun t ht =>
-    mul_pos hu1_pos (by nlinarith [ht.1])
-  have hv : ∀ t ∈ Icc θ₁ θ₂, HasDerivAt v (v' t) t := fun t _ => by
-    have h1 : HasDerivAt (fun s => 1 + lam₁ * (s - θ₁)) lam₁ t := by
-      simpa using (((hasDerivAt_id' t).sub_const θ₁).const_mul lam₁).const_add 1
-    exact h1.const_mul (u θ₁)
-  have hv' : ∀ t ∈ Icc θ₁ θ₂, HasDerivAt v' (0 * v t) t := fun t _ => by
-    simpa using hasDerivAt_const t (u θ₁ * lam₁)
-  have hv1 : v θ₁ = u θ₁ := by simp [v]
-  have hW0 : 0 ≤ wronskian u u' v v' θ₁ := by
-    unfold wronskian
-    rw [hv1]
-    dsimp only [v']
-    have hmul : u' θ₁ ≤ lam₁ * u θ₁ := (div_le_iff₀ hu1_pos).mp hinit
-    nlinarith
-  have hcomp := sturm_wronskian_comparison_Icc hθ hu_pos hv_pos hu hu' hv hv' hP_le hW0 θ₂ ⟨hθ, le_rfl⟩
-  have hratio : u θ₂ / v θ₂ ≤ 1 := by
-    have h1 := hcomp.2.2
-    rw [hv1, div_self (ne_of_gt hu1_pos)] at h1
-    exact h1
-  exact (div_le_one (hv_pos θ₂ ⟨hθ, le_rfl⟩)).mp hratio
-
-/-- **Unified Constant-Cap Hyperbolic and Linear Sturm Bridge (`M ≥ 0`):**
-Unifies `constant_cap_hyperbolic_bridge` (`M > 0`) and `constant_cap_linear_bridge` (`M = 0`). -/
-theorem constant_cap_sturm_bridge
-    {u u' Pu : ℝ → ℝ} {θ₁ θ₂ M lam₁ : ℝ}
-    (hθ : θ₁ ≤ θ₂) (hM : 0 ≤ M) (hlam : 0 ≤ lam₁)
-    (hu_pos : ∀ t ∈ Icc θ₁ θ₂, 0 < u t)
-    (hu : ∀ t ∈ Icc θ₁ θ₂, HasDerivAt u (u' t) t)
-    (hu' : ∀ t ∈ Icc θ₁ θ₂, HasDerivAt u' (Pu t * u t) t)
-    (hP_le : ∀ t ∈ Icc θ₁ θ₂, Pu t ≤ M ^ 2)
-    (hinit : u' θ₁ / u θ₁ ≤ lam₁) :
-    u θ₂ ≤ if M = 0 then u θ₁ * (1 + lam₁ * (θ₂ - θ₁))
-      else u θ₁ * (Real.cosh (M * (θ₂ - θ₁)) + (lam₁ / M) * Real.sinh (M * (θ₂ - θ₁))) := by
-  by_cases h0 : M = 0
-  · simp only [h0, ↓reduceIte]
-    exact constant_cap_linear_bridge hθ hlam hu_pos hu hu' (fun t ht => by simpa [h0] using hP_le t ht) hinit
-  · simp only [h0, ↓reduceIte]
-    exact constant_cap_hyperbolic_bridge hθ (lt_of_le_of_ne hM (Ne.symm h0)) hlam hu_pos hu hu' hP_le hinit
-
-/-! ## Part 3: End-to-End `C²` Shifted Langer–`I₀` Two-Sided Gamow Theorem -/
+/-! ## Part 2: End-to-End `C²` Shifted Langer–`I₀` Two-Sided Gamow Theorem -/
 
 /-- Concavity phase inequalities from `Φ 0 = 0`, `Φ' = g`, `g' ≤ 0`, `g'' ≤ 0` on `[0, θs]`:
 `θ * g θ ≤ Φ θ ≤ θ * g θ - (1 / 2) * θ ^ 2 * g' θ`. -/
@@ -693,7 +634,7 @@ private lemma intervalIntegral_clamped_hasDerivAt {f : ℝ → ℝ} {θs : ℝ}
     dsimp only [fext] at hd
     rwa [hclamp_id θ hθ] at hd
 
-/-- **Theorem 10(1) (End-to-End `C²` Two-Sided Shifted Langer–`I₀` Gamow Enclosure with Literal `intervalIntegral`):**
+/-- **Theorem 11(1) (End-to-End `C²` Two-Sided Shifted Langer–`I₀` Gamow Enclosure with Literal `intervalIntegral`):**
 For ANY `C²` Gamow solution `ψ` of `((t^2 - 1) ψ')' - R(t) ψ = 0` on `[1, cosh θs]` (`θs > 0`,
 `ψ 1 = 1`, `ψ > 0` on `(1, cosh θs]`) with positive decreasing concave `R̃(θ) = R(cosh θ)` on `[0, θs]`,
 letting `Φ(θ) = ∫ s in 0..θ, √(R̃ s)` and `Θ(θ) = ∫ s in 0..θ, √(R̃ s + 1/3)` be the genuine
@@ -759,12 +700,5 @@ example :
         linear_combination Real.exp (Real.sqrt 12 * t) * hsq))
     (fun _ _ => le_rfl) (fun _ _ => le_rfl) (fun _ _ => by norm_num) (fun _ _ => by norm_num)
     (fun _ _ => by norm_num) (fun _ _ => by norm_num) (fun _ _ => by norm_num) 1 ⟨zero_le_one, le_rfl⟩).2.2
-
-/-- **Witness 2 (Constant-Cap Linear Bridge at `M = 0` on `u(t) = 1 + t` over `[0, 1]`):** -/
-example : (1 + (1 : ℝ)) ≤ (1 + 0) * (1 + 1 * (1 - 0)) :=
-  constant_cap_linear_bridge (u := fun t => 1 + t) (u' := fun _ => 1) (Pu := fun _ => 0)
-    (θ₁ := 0) (θ₂ := 1) (lam₁ := 1) zero_le_one zero_le_one (fun t ht => by linarith [ht.1])
-    (fun t _ => by simpa using (hasDerivAt_id' t).const_add (1 : ℝ))
-    (fun t _ => by simpa using hasDerivAt_const t (1 : ℝ)) (fun _ _ => le_rfl) (by norm_num)
 
 end ScalarSplitDSP

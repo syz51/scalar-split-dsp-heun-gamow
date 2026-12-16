@@ -357,7 +357,7 @@ theorem heun_tp_ceilings_c2 {c χ γ κ t : ℝ} {ψ : ℝ → ℝ}
     have h2 := heun_simple_tp_bound hc hΔ hγ hκ hσ_pos
     exact le_trans h1 (mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right h2 (le_of_lt hsq_pos)) (abs_nonneg _))
 
-/-- **End-to-End `C²` 1D Prolate Exterior Decay (Corollary 3(1)):**
+/-- **End-to-End `C²` 1D Prolate Exterior Decay (Corollary 4):**
 For ANY `C²([1, ∞))` solution `ψ` of `((t^2 - 1) ψ')' + (c^2 t^2 - c^2 s) ψ = 0` (`c > 0`, `0 ≤ s ≤ 1`),
 and ANY `t > 1`:
 1. `|ψ(t)| ≤ C_DSP(c, s) / √(t^2 - 1) * |ψ(1)|`;

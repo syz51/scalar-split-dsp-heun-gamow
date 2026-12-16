@@ -21,7 +21,7 @@ import ScalarSplitDSP.Defs
 
 Constructs the modified Bessel functions `I₀` and `I₁` directly from their entire power series in
 pure Mathlib (zero axioms, zero `sorry`), certifies their exact ODE, and derives the exact
-second-order comparison ODEs for the lower and upper Shifted Langer–`I₀` Gamow functions (Theorem 10(1)):
+second-order comparison ODEs for the lower and upper Shifted Langer–`I₀` Gamow functions (Theorem 11(1)):
 
 1. **Power-Series Construction & Positivity (`besselI0`, `besselI1`):**
    - `besselI0 x = ∑' k, (x / 2)^(2k) / (k!)^2`, `besselI0 0 = 1`, `1 ≤ besselI0 x`, `0 < besselI0 x`.
@@ -330,7 +330,7 @@ theorem hasDerivAt_besselLiouvilleDeriv {x : ℝ} (hx : 0 < x) :
   rw [hsq4, hsq_sq]
   ring
 
-/-- **Lower Shifted Langer–`I₀` Comparison Function (Theorem 10, Proposition 9):**
+/-- **Lower Shifted Langer–`I₀` Comparison Function (Theorem 11(1)):**
 `v_lo(θ) = (√c₀)⁻¹ * √(Φ θ) * I₀(Φ θ) = √(Φ θ / c₀) * I₀(Φ θ)`. -/
 noncomputable def langerLowerFun (Φ : ℝ → ℝ) (c₀ θ : ℝ) : ℝ :=
   (Real.sqrt c₀)⁻¹ * besselLiouville (Φ θ)
@@ -370,7 +370,7 @@ theorem langerLowerFun_ode {Φ g : ℝ → ℝ} {c₀ g' θ : ℝ}
     ring
   exact ⟨hv_d, hv'_d⟩
 
-/-- **Upper Shifted Langer–`I₀` Comparison Function (Theorem 10, Proposition 9):**
+/-- **Upper Shifted Langer–`I₀` Comparison Function (Theorem 11(1)):**
 `v_up(θ) = S(θ)^{-1/4} * √(Θ(θ)) * I₀(Θ(θ)) = √(Θ(θ) / √(S(θ))) * I₀(Θ(θ))`. -/
 noncomputable def langerUpperFun (Θ S : ℝ → ℝ) (θ : ℝ) : ℝ :=
   lgAmp S θ * besselLiouville (Θ θ)

@@ -4,7 +4,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24945381.svg)](https://doi.org/10.5281/zenodo.24945381)
 [![License: MIT / CC-BY-4.0](https://img.shields.io/badge/License-MIT%20%2F%20CC--BY--4.0-blue.svg)](LICENSE)
 
-**[Read the Paper (PDF)](paper/scalar-split-dsp-heun-gamow.pdf)** · **[Zenodo Preprint (`v1.0.0`)](https://doi.org/10.5281/zenodo.24945381)** · [Yizhe Sun](https://orcid.org/0009-0005-6505-5461) (2026)
+**[Read the Paper (PDF)](paper/scalar-split-dsp-heun-gamow.pdf)** · **[Zenodo Preprint (`v1.1.0`)](https://doi.org/10.5281/zenodo.24945381)** · [Yizhe Sun](https://orcid.org/0009-0005-6505-5461) (2026)
 
 This repository contains the LaTeX source, end-to-end Mathlib-closed Lean 4 formalization (`leanprover/lean4:v4.36.0`, verified across five independent Lean kernels in three languages — start with [`lean/Headline.lean`](lean/Headline.lean) or [`lean/StatementScalar.lean`](lean/StatementScalar.lean) / [`lean/StatementGamow.lean`](lean/StatementGamow.lean)), and 60-digit FLINT / SymPy verification suite.
 
@@ -12,19 +12,18 @@ This repository contains the LaTeX source, end-to-end Mathlib-closed Lean 4 form
 
 ---
 
-## Main Results
+## Main Results (Table A — Original Results)
 
 | Result | Equation / Regime | Explicit Bound or Obstruction |
 | :--- | :--- | :--- |
-| **Theorem 1** | Scalar $`w'' + (P_- + P_+) w = 0`$ | Quadrature-free algebraic integrating factor: $`\mathcal{M}_{t_0}(t) = \frac{P_+(t_0)+\Lambda}{P_+(t)+\Lambda}(P w^2 + (w')^2)`$ is nonincreasing |
-| **Theorem 2** | 4-parameter confluent Heun-type ODE on $`[1,\infty)`$ | 3-regime Frobenius limit; global decay $`C_{\mathrm{SDSP}}/\sqrt{t^2-1}`$; universal turning-point ceilings $`2/\sqrt{\sigma c}`$ (simple) and $`3 c^{-1/3}`$ (double, at $`t_0 = \sqrt{1 + 2 c^{-2/3}}`$); sharp $`\Delta < 0`$ instability |
-| **Corollary 3** | Four physical families (1D PSWF, ball Slepian GPSWF in dimension $d$, Clifford PSWF, two-center Coulomb $`H_2^+`$) | Explicit $`C_{\mathrm{DSP}}(c,s)`$ and uniform $`2.116 / t`$ ($`c, t \ge 2`$) for 1D PSWFs (noting bulk $`O(\sqrt{c})`$ loss for $`s < 1`$ and $`1.5\text{--}2.6\times`$ turning-point constant factors) |
-| **Theorem 4** | Asymmetric Jacobi GPSWFs | Global $`O((t-1)^{-(\alpha+1)/2}(t+1)^{-(\beta+1)/2})`$ decay for $`\alpha \ge -1/2`$ ($`\beta \ge -1/2`$ or $`\chi \ge 0`$); sharp bulk ($`\Delta > 0`$) Stage-1 obstruction for $`\alpha < -1/2`$ |
-| **Theorem 5 & Remark 6** | 6-parameter General Heun via $`s = \log x`$ | Explicit non-asymptotic constant on $`[x_0, \infty)`$ for classical Frobenius decay; inter-singularity obstruction on $`(1,a)`$ when $`\varepsilon \notin [0,2]`$ |
-| **Proposition 7** | Bounded-domain Whittaker–Hill on $`[0,\pi/2]`$ | Exact $`\sin^2 / \sin^4`$ split giving $`w(v)^2 \le ((a+b+c)w(0)^2 + w'(0)^2)/(a - b - 7c)`$ for $`b, c \ge 0`$, $`a - b - 7c > 0`$ |
-| **Theorem 8 & Proposition 9** | Forbidden zone $`w'' = (Q_- + Q_+) w`$ | Two-sided Hyperbolic Split-DSP ($`\mathcal{E}_{\mathrm{up}}`$ nonincreasing, $`\mathcal{E}_{\mathrm{lo}}`$ nondecreasing) and constant-cap hyperbolic/linear Sturm bridges |
-| **Theorem 10 & Remark 11** | Forbidden-zone Gamow $`Q = -R < 0`$ | Unconditional two-sided Shifted Langer–$`I_0`$ bracket for concave decreasing $`\widetilde{R}`$; conditional unweighted $`I_0(\Phi) \le \psi`$ lower bound under rapid potential decay $`\theta g^2 + 2 g g' \le 0`$ (restricting Slepian PSWFs to $`1 < t_* \le \sqrt{3}`$, with concrete failures disclosed for constant $R$ and $`t_* > \sqrt{3}`$) |
-| **Theorem 12** | Slepian Gamow tunneling phase | Upgraded two-sided closed-form bracket $`\frac{\pi}{4} c \sqrt{t_*^2-1}\,\theta_* \le \Phi(\theta_*) \le \min(c\sqrt{t_*^2-1}\,\theta_*, \frac{\pi}{2} c \frac{t_*^2-1}{\sqrt{t_*}+1}) \le \min(c t_* \theta_*, \frac{\pi}{2} c \frac{t_*^2-1}{\sqrt{t_*}+1})`$ with exact large $`t_*`$ scaling $`O(c t_* \ln(2 t_*))`$ |
+| **Proposition 1** | Scalar $`w'' + (P_- + P_+) w = 0`$ | Quadrature-free algebraic integrating factor: $`\mathcal{M}_{t_0}(t) = \frac{P_+(t_0)+\Lambda}{P_+(t)+\Lambda}(P w^2 + (w')^2)`$ is nonincreasing |
+| **Theorem 2** | 4-parameter confluent Heun-type ODE on $`[1,\infty)`$ | 3-regime Frobenius limit and Stage-1 Sonin–Pólya monotonicity; global decay $`C_{\mathrm{SDSP}}/\sqrt{t^2-1}`$; universal turning-point ceilings $`2/\sqrt{\sigma c}`$ (simple) and $`3 c^{-1/3}`$ (double, at $`t_0 = \sqrt{1 + 2 c^{-2/3}}`$) |
+| **Corollary 4** | 1D PSWF (with ball Slepian GPSWF, Clifford PSWF, and $`H_2^+`$ specializations in Remark 5) | Explicit $`C_{\mathrm{DSP}}(c,s)`$ and uniform $`2.116 / t`$ ($`c, t \ge 2`$) for 1D PSWFs (disclosing bulk $`O(\sqrt{c})`$ loss for $`s < 1`$ and $`1.5\text{--}2.6\times`$ turning-point constant factors) |
+| **Theorem 6** | Asymmetric Jacobi GPSWFs | Global $`O((t-1)^{-(\alpha+1)/2}(t+1)^{-(\beta+1)/2})`$ decay for $`\alpha \ge -1/2`$ ($`\beta \ge -1/2`$ or $`\chi \ge 0`$); sharp bulk ($`\Delta > 0`$) Stage-1 obstruction on $`(1, 1+\varepsilon]`$ with $`E_0'(t) > 0`$ and $`E_0(t) > \varphi(1)^2`$ for $`-1 < \alpha < -1/2`$ |
+| **Theorem 7** | 6-parameter General Heun via $`s = \log x`$ | Explicit non-asymptotic constant on $`[x_0, \infty)`$ for classical Frobenius decay (with inter-singularity obstruction on $`(1,a)`$ in Remark 8 and Whittaker–Hill vs. Gronwall comparison in Remark 9) |
+| **Proposition 10** | Forbidden zone $`w'' = (Q_- + Q_+) w`$ | Two-sided Hyperbolic Split-DSP ($`\mathcal{E}_{\mathrm{up}}`$ nonincreasing, $`\mathcal{E}_{\mathrm{lo}}`$ nondecreasing) |
+| **Theorem 11** | Forbidden-zone Gamow $`Q = -R < 0`$ | Unconditional two-sided Shifted Langer–$`I_0`$ bracket for concave decreasing $`\widetilde{R}`$; conditional unweighted $`I_0(\Phi) \le \psi`$ lower bound under rapid potential decay $`\theta g^2 + 2 g g' \le 0`$ (restricting Slepian PSWFs to $`1 < t_* \le \sqrt{3}`$, with concrete failures disclosed in Remark 12) |
+| **Proposition 13** | Slepian Gamow tunneling phase | Closed-form bracket $`\frac{\pi}{4} c \sqrt{t_*^2-1}\,\theta_* \le \Phi(\theta_*) \le \min(c\sqrt{t_*^2-1}\,\theta_*, \frac{\pi}{2} c \frac{t_*^2-1}{\sqrt{t_*}+1})`$ with exact large $`t_*`$ scaling $`O(c t_* \ln(2 t_*))`$ |
 
 ---
 
@@ -32,7 +31,9 @@ This repository contains the LaTeX source, end-to-end Mathlib-closed Lean 4 form
 
 ```text
 scalar-split-dsp-heun-gamow/
-├── .github/workflows/verify.yml      # Unmodified 5-kernel 3-language CI + FLINT + Tectonic
+├── .github/workflows/
+│   ├── verify.yml                    # Path-filtered 5-kernel 3-language Lean 4 CI
+│   └── verify-paper-flint.yml        # Path-filtered FLINT / SymPy + Tectonic PDF CI
 ├── .zenodo.json                      # Plain-text Unicode preprint metadata + ORCID
 ├── CITATION.cff                      # Citation metadata (MIT, ORCID)
 ├── LICENSE                           # MIT (code/Lean) / CC-BY-4.0 (manuscript)
@@ -46,15 +47,15 @@ scalar-split-dsp-heun-gamow/
 │   ├── lean-toolchain                # leanprover/lean4:v4.36.0
 │   ├── lakefile.toml                 # autoImplicit = false; Solution*, Statement*, Headline
 │   ├── lake-manifest.json
-│   ├── comparator-scalar.json        # Shard 1: 16 scalar/Heun/Jacobi/Whittaker-Hill theorems
-│   ├── comparator-gamow.json         # Shard 2: 6 hyperbolic/Langer-I0/Slepian phase theorems
+│   ├── comparator-scalar.json        # Shard 1: 10 Table-A scalar/Heun/Jacobi theorems
+│   ├── comparator-gamow.json         # Shard 2: 4 Table-A hyperbolic/Langer-I0/Slepian theorems
 │   ├── README.md                     # Plain-prose formalization guide
-│   ├── INDEX.md                      # 1-to-1 map from printed PDF numbers to Lean declarations
+│   ├── INDEX.md                      # 1-to-1 Table A (Original) vs. Table B (Known/Aux) index
 │   ├── DEPARTURES.md                 # Bucket A modeling notes (Bucket B = 0)
 │   ├── Headline.lean                 # 4 raw-Mathlib flagship theorems (zero custom defs)
-│   ├── StatementScalar.lean          # Proof-free Shard 1 specification (16 theorems)
+│   ├── StatementScalar.lean          # Proof-free Shard 1 specification (10 theorems)
 │   ├── SolutionScalar.lean           # Zero-sorry Shard 1 implementation
-│   ├── StatementGamow.lean           # Proof-free Shard 2 specification (6 theorems)
+│   ├── StatementGamow.lean           # Proof-free Shard 2 specification (4 theorems)
 │   ├── SolutionGamow.lean            # Zero-sorry Shard 2 implementation
 │   ├── Statement.lean / Solution.lean
 │   └── ScalarSplitDSP/
@@ -62,7 +63,7 @@ scalar-split-dsp-heun-gamow/
 │       ├── Foundations/              # BesselI0, SturmWronskian, VolterraGronwall
 │       ├── Core/                     # ScalarSplitDSP, ProlateExteriorDecay, GeneralHeunAndGamow
 │       ├── Closure/                  # End-to-end C² ODE closures
-│       └── VerifyAxioms.lean         # #print axioms audit across all 26 declarations
+│       └── VerifyAxioms.lean         # #print axioms audit across all 18 declarations
 └── scripts/
     ├── pyproject.toml / uv.lock
     └── verify_flint.py               # 60-digit FLINT/Arb + exact SymPy cross-checks
@@ -72,7 +73,7 @@ scalar-split-dsp-heun-gamow/
 
 ## Independent Multi-Kernel Verification
 
-Every numbered theorem, proposition, and corollary in the paper, together with Remark 6 (`22` comparator-checked declarations across two disjoint shards plus `4` raw-Mathlib theorems in [`lean/Headline.lean`](lean/Headline.lean)), is formally verified end-to-end from standard Mathlib definitions with zero `sorry`, zero custom axioms, and strictly `[propext, Classical.choice, Quot.sound]`. (Explanatory Remark 11 is cross-checked in [`scripts/verify_flint.py`](scripts/verify_flint.py).)
+Every original numbered theorem, proposition, and corollary in the paper (`14` Table-A comparator-checked declarations across two disjoint shards plus `4` raw-Mathlib flagship theorems in [`lean/Headline.lean`](lean/Headline.lean)) is formally verified end-to-end from standard Mathlib definitions with zero `sorry`, zero custom axioms, and strictly `[propext, Classical.choice, Quot.sound]`. Classical prerequisites formalized from Mathlib for completeness and auxiliary Remark formalizations are separated into **Table B** of [`lean/INDEX.md`](lean/INDEX.md) and excluded from Table A counts.
 
 CI ([`.github/workflows/verify.yml`](.github/workflows/verify.yml)) runs **five independent Lean 4 kernels across three languages** with zero custom Python or shell scripts in the trusted computing base:
 
@@ -102,4 +103,4 @@ uv run python verify_flint.py
 
 ## Acknowledgments and Transparency Disclosure
 
-The author conceived the overarching research program, designed and engineered the automated research, formal-audit, and multi-kernel verification workflow, chose the research direction and publication scope, directed the AI agents, and takes responsibility for the release and its formal-verification pipeline. Large-language-model agents (Gemini 4 Neon via Antigravity) carried out the mathematical derivations, literature and primary-source checks, Lean 4 formalization, Python/FLINT verification scripts, LaTeX manuscript drafting, and isolated adversarial referee audits. The author did not independently hand-verify every mathematical proof step on paper; instead, mathematical soundness rests on end-to-end machine checking of every numbered theorem, proposition, and corollary (plus Remark 6) directly from standard Mathlib definitions across the five independent Lean 4 kernels listed above, whose exact theorem statements can be audited directly in [`lean/ScalarSplitDSP/Defs.lean`](lean/ScalarSplitDSP/Defs.lean), [`lean/StatementScalar.lean`](lean/StatementScalar.lean), [`lean/StatementGamow.lean`](lean/StatementGamow.lean), and [`lean/Headline.lean`](lean/Headline.lean).
+I am an independent researcher who built and ran the AI-assisted research and formal-verification workflow (Gemini 4 Neon via Antigravity) and take sole responsibility for this release and its verification pipeline. Large-language-model agents carried out the mathematical derivations, literature and primary-source checks, Lean 4 formalization, Python/FLINT verification scripts, LaTeX manuscript drafting, and isolated adversarial referee audits. I did not independently hand-verify every mathematical proof step on paper; instead, mathematical soundness rests on end-to-end machine checking of every numbered theorem, proposition, and corollary (Table A: `14` comparator-checked declarations plus `4` raw-Mathlib flagship theorems) directly from standard Mathlib definitions across the five independent Lean 4 kernels listed above, whose exact theorem statements can be audited directly in [`lean/Headline.lean`](lean/Headline.lean), [`lean/ScalarSplitDSP/Defs.lean`](lean/ScalarSplitDSP/Defs.lean), [`lean/StatementScalar.lean`](lean/StatementScalar.lean), and [`lean/StatementGamow.lean`](lean/StatementGamow.lean).

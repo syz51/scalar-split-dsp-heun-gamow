@@ -23,7 +23,7 @@ import ScalarSplitDSP.Closure.HyperbolicAndGamowClosure
 
 import ScalarSplitDSP.Defs
 /-!
-# End-to-End C² Closure for Sharp `I₀(Φ)` Gamow & Slepian Phase Bounds (Theorems 10(2)–11)
+# End-to-End C² Closure for Sharp `I₀(Φ)` Gamow & Slepian Phase Bounds (Theorem 11(2), Proposition 13)
 
 Closes the sharp Gamow lower bound `besselI0 (Φ θ) ≤ ψ (cosh θ)` under `|Δ| ≤ Q'(1)` via direct
 Sturm–Wronskian comparison, and proves the closed-form FTC Slepian phase bounds
@@ -172,7 +172,7 @@ private theorem gamow_langer_sharp_I0_of_antideriv
   dsimp only [w, u] at hle
   exact le_of_mul_le_mul_left hle (Real.sqrt_pos.mpr (sinh_pos_of_pos_p1 hθ.1))
 
-/-- **Theorem 10(2) (Sharp Unweighted `I₀(Φ)` Gamow Lower Bound with Literal `intervalIntegral`):**
+/-- **Theorem 11(2) (Sharp Unweighted `I₀(Φ)` Gamow Lower Bound with Literal `intervalIntegral`):**
 Directly on the genuine Lebesgue interval integral `Φ(θ) = ∫ s in 0..θ, g s`, proves
 `besselI0 (∫ s in 0..θ, g s) ≤ ψ (Real.cosh θ)` for all `θ ∈ (0, θs]`. -/
 theorem gamow_langer_sharp_I0_c2
@@ -570,19 +570,16 @@ private theorem slepian_phase_closed_form_of_antideriv {c ts θs : ℝ} {Φ : �
     linarith
   · exact slepian_phase_upper hc hts hθs hch hΦ0 hΦ_cont hΦ_d
 
-/-- **Theorem 12 (Upgraded Closed-Form Slepian Gamow Phase Bounds on Literal `intervalIntegral`):**
+/-- **Proposition 13 (Closed-Form Slepian Gamow Phase Bounds on Literal `intervalIntegral`):**
 For `c > 0`, `t_* > 1`, `θ_* > 0` with `cosh θ_* = t_*`, the genuine Lebesgue interval integral
 `∫ θ in 0..θ_*, c √(t_*^2 - cosh^2 θ)` satisfies:
-`(π / 4) c √(t_*^2 - 1) θ_* ≤ Φ(θ_*) ≤ min (c √(t_*^2 - 1) θ_*, (π / 2) c (t_*^2 - 1) / (√t_* + 1)) ≤ min (c t_* θ_*, (π / 2) c (t_*^2 - 1) / (√t_* + 1))`. -/
+`(π / 4) c √(t_*^2 - 1) θ_* ≤ Φ(θ_*) ≤ min (c √(t_*^2 - 1) θ_*, (π / 2) c (t_*^2 - 1) / (√t_* + 1))`. -/
 theorem slepian_phase_closed_form_bounds {c ts θs : ℝ}
     (hc : 0 < c) (hts : 1 < ts) (hθs : 0 < θs) (hch : Real.cosh θs = ts) :
     (Real.pi / 4) * c * Real.sqrt (ts ^ 2 - 1) * θs ≤
       (∫ θ in (0 : ℝ)..θs, c * Real.sqrt (ts ^ 2 - (Real.cosh θ) ^ 2)) ∧
     (∫ θ in (0 : ℝ)..θs, c * Real.sqrt (ts ^ 2 - (Real.cosh θ) ^ 2)) ≤
       min (c * Real.sqrt (ts ^ 2 - 1) * θs)
-        ((Real.pi / 2) * c * (ts ^ 2 - 1) / (Real.sqrt ts + 1)) ∧
-    (∫ θ in (0 : ℝ)..θs, c * Real.sqrt (ts ^ 2 - (Real.cosh θ) ^ 2)) ≤
-      min (c * ts * θs)
         ((Real.pi / 2) * c * (ts ^ 2 - 1) / (Real.sqrt ts + 1)) := by
   let g : ℝ → ℝ := fun θ => c * Real.sqrt (ts ^ 2 - (Real.cosh θ) ^ 2)
   have hg_cont : Continuous g :=
@@ -606,13 +603,7 @@ theorem slepian_phase_closed_form_bounds {c ts θs : ℝ}
           exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (by linarith)) (le_of_lt hc))
     rw [intervalIntegral.integral_const, smul_eq_mul] at hmono
     linarith
-  have hsq_le_ts : Real.sqrt (ts ^ 2 - 1) ≤ ts := by
-    nth_rw 2 [← Real.sqrt_sq (by linarith : 0 ≤ ts)]
-    exact Real.sqrt_le_sqrt (by linarith)
-  have htriv_ts : (∫ θ in (0 : ℝ)..θs, g θ) ≤ c * ts * θs :=
-    le_trans htriv_sq (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left hsq_le_ts (le_of_lt hc)) (le_of_lt hθs))
-  exact ⟨hbase.1, le_min htriv_sq hbase.2, le_min htriv_ts hbase.2⟩
+  exact ⟨hbase.1, le_min htriv_sq hbase.2⟩
 
 
 /-! ## Concrete Non-Vacuity Witness -/
@@ -623,9 +614,6 @@ example :
       (∫ x in (0 : ℝ)..(1 : ℝ), 1 * Real.sqrt ((Real.cosh 1) ^ 2 - (Real.cosh x) ^ 2)) ∧
     (∫ x in (0 : ℝ)..(1 : ℝ), 1 * Real.sqrt ((Real.cosh 1) ^ 2 - (Real.cosh x) ^ 2)) ≤
       min (1 * Real.sqrt ((Real.cosh 1) ^ 2 - 1) * 1)
-        ((Real.pi / 2) * 1 * ((Real.cosh 1) ^ 2 - 1) / (Real.sqrt (Real.cosh 1) + 1)) ∧
-    (∫ x in (0 : ℝ)..(1 : ℝ), 1 * Real.sqrt ((Real.cosh 1) ^ 2 - (Real.cosh x) ^ 2)) ≤
-      min (1 * Real.cosh 1 * 1)
         ((Real.pi / 2) * 1 * ((Real.cosh 1) ^ 2 - 1) / (Real.sqrt (Real.cosh 1) + 1)) := by
   have h1 : 1 < Real.cosh 1 := by
     have hch : Real.cosh 1 = (Real.exp 1 + Real.exp (-1)) / 2 := Real.cosh_eq 1

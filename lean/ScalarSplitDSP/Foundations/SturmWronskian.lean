@@ -23,7 +23,7 @@ import ScalarSplitDSP.Defs
 Pure-Mathlib formalization of Sturm–Wronskian comparison for second-order hyperbolic ODEs on both
 compact intervals `[a, b]` and half-open regular-singular intervals `(a, b]`, the constant-cap
 hyperbolic bridge, and the full unconditional two-sided Shifted Langer–`I₀` Gamow tunneling theorem
-(Theorem 10, Proposition 9):
+(Theorem 11):
 
 1. **Wronskian Derivative & Sturm Comparison (`wronskian`, `hasDerivAt_wronskian`,
    `sturm_wronskian_comparison_Icc`, `sturm_wronskian_comparison_Ioc`):**
@@ -31,7 +31,7 @@ hyperbolic bridge, and the full unconditional two-sided Shifted Langer–`I₀` 
    logarithmic-derivative dominance `u'/u ≤ v'/v`, monotonicity of `u/v`, and `u ≤ v` (both on
    `[a, b]` and on regular-singular `(a, b]` via `𝓝[>] a` limits).
 2. **Constant-Cap Hyperbolic Bridge (`constant_cap_hyperbolic_bridge`):**
-   Proves the constant-cap Airy bridge (Proposition 9): if `u'' ≤ M^2 u` (`M > 0`) on `[θ₁, θ₂]` with `u > 0` and
+   Proves the classical constant-cap hyperbolic Sturm comparison helper (Sturm 1836): if `u'' ≤ M^2 u` (`M > 0`) on `[θ₁, θ₂]` with `u > 0` and
    `u'(θ₁)/u(θ₁) ≤ λ₁` (`0 ≤ λ₁`), then `u(θ₂) ≤ u(θ₁) (cosh(M(θ₂-θ₁)) + (λ₁/M) sinh(M(θ₂-θ₁)))`.
 3. **Unconditional Shifted Langer–`I₀` Gamow Bounds (`langer_gamow_lower_bound`,
    `langer_gamow_upper_bound`):**
@@ -186,9 +186,9 @@ theorem sturm_wronskian_comparison_Ioc
     exact this
   exact ⟨hWt, hlog, huv⟩
 
-/-! ## Part 2: Constant-Cap Hyperbolic Bridge (Proposition 9) -/
+/-! ## Part 2: Classical Constant-Cap Hyperbolic Sturm Comparison Helper -/
 
-/-- **Constant-Cap Hyperbolic / Airy Bridge (Proposition 9):**
+/-- **Constant-Cap Hyperbolic Sturm Comparison Helper (classical Sturm 1836):**
 If `u > 0` solves `u''(t) = P_u(t) u(t)` with `P_u(t) ≤ M^2` (`M > 0`) on `[θ₁, θ₂]` and
 `u'(θ₁) / u(θ₁) ≤ λ₁` (`0 ≤ λ₁`), then
 `u(θ₂) ≤ u(θ₁) * (cosh(M (θ₂ - θ₁)) + (λ₁ / M) * sinh(M (θ₂ - θ₁)))`. -/
@@ -250,9 +250,9 @@ theorem constant_cap_hyperbolic_bridge
     exact h1
   exact (div_le_one (hv_pos θ₂ ⟨hθ, le_rfl⟩)).mp hratio
 
-/-! ## Part 3: Unconditional Shifted Langer–`I₀` Gamow Tunneling Bounds (Theorem 10(1)) -/
+/-! ## Part 3: Unconditional Shifted Langer–`I₀` Gamow Tunneling Bounds (Theorem 11(1)) -/
 
-/-- **Unconditional Shifted Langer–`I₀` Lower Gamow Bound (Theorem 10(1) Lower):**
+/-- **Unconditional Shifted Langer–`I₀` Lower Gamow Bound (Theorem 11(1) Lower):**
 Combines `BesselI0.langerLowerFun_ode`, `GeneralHeunAndGamow.langer_lower_uncond_riccati_ineq`,
 and `sturm_wronskian_comparison_Ioc` to prove `langerLowerFun Φ c₀ θ ≤ u θ` on `(0, θs]`. -/
 theorem langer_gamow_lower_bound
@@ -295,7 +295,7 @@ theorem langer_gamow_lower_bound
     hW_lim le_rfl hratio_lim le_rfl
   exact fun θ hθ => (hcomp θ hθ).2.2
 
-/-- **Unconditional Shifted Langer–`I₀` Upper Gamow Bound (Theorem 10(1) Upper):**
+/-- **Unconditional Shifted Langer–`I₀` Upper Gamow Bound (Theorem 11(1) Upper):**
 Combines `BesselI0.langerUpperFun_ode`, `GeneralHeunAndGamow.langer_upper_schwarzian_ineq`,
 and `sturm_wronskian_comparison_Ioc` to prove `u θ ≤ langerUpperFun Θ S θ` on `(0, θs]`. -/
 theorem langer_gamow_upper_bound

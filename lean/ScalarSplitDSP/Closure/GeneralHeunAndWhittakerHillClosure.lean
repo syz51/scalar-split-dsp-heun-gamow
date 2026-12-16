@@ -23,14 +23,14 @@ import ScalarSplitDSP.Closure.ScalarConfluentHeunClosure
 
 import ScalarSplitDSP.Defs
 /-!
-# End-to-End C² Closure for General Heun & Whittaker–Hill (Theorem 5, Proposition 7)
+# End-to-End C² Closure for General Heun & Whittaker–Hill (Theorem 7, Remark 9)
 
 Proves the General Heun `s = log x` non-asymptotic exterior bound and Whittaker–Hill bounded-domain
 Split-DSP envelope end-to-end directly from standard Mathlib calculus and `sonin_polya_split_Icc_bound`:
 
-1. `general_heun_exterior_decay_c2`: 5-parameter General Heun `s = log x` Euler–Liouville
+1. `general_heun_exterior_decay_c2`: 6-parameter General Heun `s = log x` Euler–Liouville
    non-asymptotic constant directly from `SolvesGeneralHeunODE a q apb μ γ δ x₀ u`.
-2. `whittaker_hill_sdsp_bound_c2`: Whittaker–Hill `C²` Split-DSP on `[0, π/2]`.
+2. `whittaker_hill_sdsp_bound_c2`: Illustrative Whittaker–Hill `C²` Split-DSP example on `[0, π/2]`.
 -/
 
 set_option autoImplicit false
@@ -39,10 +39,10 @@ open Set Filter Topology
 
 namespace ScalarSplitDSP
 
-/-! ## Part 1: 5-Parameter General Heun Euler–Liouville `s = log x` Rescue -/
+/-! ## Part 1: 6-Parameter General Heun Euler–Liouville `s = log x` Rescue -/
 
-/-- **Theorem 2.2 (5-Parameter General Heun Euler–Liouville `s = log x` Exterior Decay):**
-For ANY `C²([x₀, ∞))` solution `u` of Maier's 5-parameter General Heun ODE (`1 < a < x₀`, `μ > 0`),
+/-- **Theorem 7 (6-Parameter General Heun Euler–Liouville `s = log x` Exterior Decay):**
+For ANY `C²([x₀, ∞))` solution `u` of Maier's 6-parameter General Heun ODE (`1 < a < x₀`, `μ > 0`),
 pulling back via `x = exp s` (`s₀ = log x₀`) and
 `W(s) = exp((γ-1)/2 s) (exp s - 1)^{δ/2} (exp s - a)^{ε/2} u(exp s)` yields `W''(s) + P̃(s) W(s) = 0`
 with `P̃ = P̃₋ + P̃₊` (`P̃₋ ≥ μ^2`, `P̃₋' ≤ 0`, `P̃₊' ≥ 0`). Whenever `P̃₊(s₀) + μ^2 > 0`, every `x ≥ x₀`

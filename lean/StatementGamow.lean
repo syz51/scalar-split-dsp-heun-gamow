@@ -14,10 +14,9 @@ import ScalarSplitDSP.Defs
 /-!
 # Proof-Free Theorem Specification — Shard 2: Hyperbolic Split-DSP & Shifted Langer–`I₀` Gamow Bounds
 
-All 6 hyperbolic Split-DSP, constant-cap hyperbolic/linear Sturm bridge, two-sided Shifted
-Langer–`I₀` Gamow, conditional unweighted `I₀(Φ)` lower bound (under `θ g^2 + 2 g g' ≤ 0`), and
-upgraded closed-form Slepian phase theorems stated directly from `ScalarSplitDSP.Defs` and
-standard Mathlib primitives.
+All 4 original Table-A hyperbolic Split-DSP, two-sided Shifted Langer–`I₀` Gamow, conditional
+unweighted `I₀(Φ)` lower bound (under `θ g^2 + 2 g g' ≤ 0`), and closed-form Slepian phase
+theorems stated directly from `ScalarSplitDSP.Defs` and standard Mathlib primitives.
 -/
 
 set_option autoImplicit false
@@ -46,29 +45,6 @@ theorem hyperbolic_sdsp_two_sided_bounds
       hypUpperEnergy Q Qplus Φ Λp a w w' t ≤ hypUpperEnergy Q Qplus Φ Λp a w w' a ∧
       hypLowerEnergy Q Qminus Φ Λm a w w' a ≤ hypLowerEnergy Q Qminus Φ Λm a w w' t ∧
       (w t) ^ 2 ≤ Real.exp (2 * (Φ t - Φ a)) * (Q a * (w a) ^ 2 + (w' a) ^ 2) / (Qplus a + Λp) := by
-  sorry
-
-theorem constant_cap_linear_bridge
-    {u u' Pu : ℝ → ℝ} {θ₁ θ₂ lam₁ : ℝ}
-    (hθ : θ₁ ≤ θ₂) (hlam : 0 ≤ lam₁)
-    (hu_pos : ∀ t ∈ Icc θ₁ θ₂, 0 < u t)
-    (hu : ∀ t ∈ Icc θ₁ θ₂, HasDerivAt u (u' t) t)
-    (hu' : ∀ t ∈ Icc θ₁ θ₂, HasDerivAt u' (Pu t * u t) t)
-    (hP_le : ∀ t ∈ Icc θ₁ θ₂, Pu t ≤ 0)
-    (hinit : u' θ₁ / u θ₁ ≤ lam₁) :
-    u θ₂ ≤ u θ₁ * (1 + lam₁ * (θ₂ - θ₁)) := by
-  sorry
-
-theorem constant_cap_sturm_bridge
-    {u u' Pu : ℝ → ℝ} {θ₁ θ₂ M lam₁ : ℝ}
-    (hθ : θ₁ ≤ θ₂) (hM : 0 ≤ M) (hlam : 0 ≤ lam₁)
-    (hu_pos : ∀ t ∈ Icc θ₁ θ₂, 0 < u t)
-    (hu : ∀ t ∈ Icc θ₁ θ₂, HasDerivAt u (u' t) t)
-    (hu' : ∀ t ∈ Icc θ₁ θ₂, HasDerivAt u' (Pu t * u t) t)
-    (hP_le : ∀ t ∈ Icc θ₁ θ₂, Pu t ≤ M ^ 2)
-    (hinit : u' θ₁ / u θ₁ ≤ lam₁) :
-    u θ₂ ≤ if M = 0 then u θ₁ * (1 + lam₁ * (θ₂ - θ₁))
-      else u θ₁ * (Real.cosh (M * (θ₂ - θ₁)) + (lam₁ / M) * Real.sinh (M * (θ₂ - θ₁))) := by
   sorry
 
 theorem gamow_langer_two_sided_c2
@@ -125,9 +101,6 @@ theorem slepian_phase_closed_form_bounds {c ts θs : ℝ}
       (∫ θ in (0 : ℝ)..θs, c * Real.sqrt (ts ^ 2 - (Real.cosh θ) ^ 2)) ∧
     (∫ θ in (0 : ℝ)..θs, c * Real.sqrt (ts ^ 2 - (Real.cosh θ) ^ 2)) ≤
       min (c * Real.sqrt (ts ^ 2 - 1) * θs)
-        ((Real.pi / 2) * c * (ts ^ 2 - 1) / (Real.sqrt ts + 1)) ∧
-    (∫ θ in (0 : ℝ)..θs, c * Real.sqrt (ts ^ 2 - (Real.cosh θ) ^ 2)) ≤
-      min (c * ts * θs)
         ((Real.pi / 2) * c * (ts ^ 2 - 1) / (Real.sqrt ts + 1)) := by
   sorry
 

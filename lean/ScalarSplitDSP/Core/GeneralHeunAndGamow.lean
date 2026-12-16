@@ -16,7 +16,7 @@ import ScalarSplitDSP.Core.ScalarSplitDSP
 
 import ScalarSplitDSP.Defs
 /-!
-# Asymmetric Jacobi, 5-Parameter General Heun / Darboux–Lamé Split-DSP & Gamow Tunneling Bounds
+# Asymmetric Jacobi, 6-Parameter General Heun / Darboux–Lamé Split-DSP & Gamow Tunneling Bounds
 
 Establishes the analytic core for Asymmetric Jacobi, General Heun, Darboux–Lamé, and Gamow tunneling bounds:
 
@@ -24,13 +24,13 @@ Establishes the analytic core for Asymmetric Jacobi, General Heun, Darboux–Lam
    - `jacobi_P_eq_split`: Exact algebraic split `P_{α,β}(t) = P₋(t) + P₊(t)` on `t > 1`.
    - `jacobi_matching_cancellation`: Exact `2 × 2` matching cancellation
      `P_{α,β}(t) + (p'(t) / (2 p(t)))^2 = Q(t) / (t^2 - 1) + (α + 1) / (2 (t - 1)^2) + (β + 1) / (2 (t + 1)^2)`.
-   - `jacobi_stage1_log_deriv_pos` & `jacobi_stage1_alpha_obstruction`: Positivity of
+   - `jacobi_stage1_log_deriv_pos` & `jacobi_stage1_log_deriv_neg_near_one`: Positivity of
      `W'_{α,β} / W_{α,β}` on `(1, ∞)` under `α ≥ -1/2` (and `β ≥ -1/2`, or `β > -1 ∧ χ ≥ 0`),
-     plus sharp obstruction `W'_{α,β} < 0` near `1⁺` whenever `α < -1/2` and `Δ > 0`.
+     plus uniform negativity `W'_{α,β} < 0` on `(1, 1 + ε]` whenever `α < -1/2` and `Δ > 0`.
    - `jacobi_split_monotonicity` & `jacobi_2x2_quadratic_bound`: Split-DSP admissibility and exact
      `2 × 2` spectral matching ceiling.
 
-2. **Part 2 (5-Parameter General Heun Euler–Liouville Rescue & Whittaker–Hill):**
+2. **Part 2 (6-Parameter General Heun Euler–Liouville Rescue & Whittaker–Hill):**
    - `general_heun_euler_liouville_split`: Exact identity `x^2 P_Heun(x) - 1/4 = μ^2 + (B₁ + 2 A₁)/(x-1) + A₁/(x-1)^2 + (a^2 B_a + 2 a A_a)/(x-a) + a^2 A_a/(x-a)^2`.
    - `general_heun_inter_singularity_obstruction`: `ε ∉ [0, 2] → A_a < 0` drives `P₋ → -∞` at `a⁻`.
    - `whittaker_hill_trig_split`: Exact trigonometric split `a + b cos(2v) + c cos(4v) = (a+b+c) - (2b+8c) sin^2 v + 8c sin^4 v`.
@@ -132,12 +132,12 @@ theorem jacobi_stage1_log_deriv_pos {c χ α β t : ℝ}
       positivity
     linarith
 
-/-- **Theorem 1.1d (Sharp `α < -1/2` Stage-1 Obstruction):**
-Whenever `α < -1/2`, `c > 0`, and `Δ = c^2 - χ > 0`, there exists `t > 1` close to `1⁺` where
-`W'_{α,β}(t)/W_{α,β}(t) < 0`, breaking Stage-1 `E₀` monotonicity. -/
-theorem jacobi_stage1_alpha_obstruction {c χ α β : ℝ}
+/-- **Theorem 1.1d (Sharp `α < -1/2` Stage-1 Log-Derivative Obstruction on `(1, 1 + ε]`):**
+Whenever `α < -1/2`, `c > 0`, and `Δ = c^2 - χ > 0`, there exists `ε > 0` such that for every
+`t ∈ (1, 1 + ε]`, `W'_{α,β}(t)/W_{α,β}(t) < 0`. -/
+theorem jacobi_stage1_log_deriv_neg_near_one {c χ α β : ℝ}
     (hc : 0 < c) (hΔ : 0 < c ^ 2 - χ) (hα : α < -1 / 2) :
-    ∃ t : ℝ, 1 < t ∧
+    ∃ ε : ℝ, 0 < ε ∧ ∀ t ∈ Set.Ioc (1 : ℝ) (1 + ε),
       (2 * α + 1) / (t - 1) + (2 * β + 1) / (t + 1) + 2 * c ^ 2 * t / (c ^ 2 * t ^ 2 - χ) < 0 := by
   set M : ℝ := max (2 * β + 1) 0 / 2 + 4 * c ^ 2 / (c ^ 2 - χ) + 1 with hM_def
   have hM_pos : 0 < M := by
@@ -149,32 +149,37 @@ theorem jacobi_stage1_alpha_obstruction {c χ α β : ℝ}
   have hε_pos : 0 < ε := lt_min (by norm_num) (div_pos hneg (by linarith))
   have hε_le_half : ε ≤ 1 / 2 := min_le_left _ _
   have hε_le_ratio : ε ≤ -(2 * α + 1) / (2 * M) := min_le_right _ _
-  refine ⟨1 + ε, by linarith, ?_⟩
-  have htm1 : (1 + ε) - 1 = ε := by ring
-  have htp1 : 2 < (1 + ε) + 1 := by linarith
-  have hQ_ge : c ^ 2 - χ < c ^ 2 * (1 + ε) ^ 2 - χ := by
-    have hsq : 1 < (1 + ε) ^ 2 := by nlinarith
+  refine ⟨ε, hε_pos, fun t ht => ?_⟩
+  have ht1 : 1 < t := ht.1
+  have ht_le : t ≤ 1 + ε := ht.2
+  have htm1_pos : 0 < t - 1 := by linarith
+  have htm1_le : t - 1 ≤ ε := by linarith
+  have htp1 : 2 < t + 1 := by linarith
+  have hQ_ge : c ^ 2 - χ < c ^ 2 * t ^ 2 - χ := by
+    have hsq : 1 < t ^ 2 := by nlinarith
     have hc2 : 0 < c ^ 2 := sq_pos_of_pos hc
     nlinarith
-  have hQ_pos : 0 < c ^ 2 * (1 + ε) ^ 2 - χ := lt_trans hΔ hQ_ge
-  have hb1 : (2 * α + 1) / ((1 + ε) - 1) ≤ -(2 * M) := by
-    rw [htm1, div_le_iff₀ hε_pos]
+  have hQ_pos : 0 < c ^ 2 * t ^ 2 - χ := lt_trans hΔ hQ_ge
+  have hb1 : (2 * α + 1) / (t - 1) ≤ -(2 * M) := by
+    rw [div_le_iff₀ htm1_pos]
     have hmul : ε * (2 * M) ≤ -(2 * α + 1) := (le_div_iff₀ (by linarith)).mp hε_le_ratio
+    have htm_mul : (t - 1) * (2 * M) ≤ ε * (2 * M) :=
+      mul_le_mul_of_nonneg_right htm1_le (by linarith)
     linarith
-  have hb2 : (2 * β + 1) / ((1 + ε) + 1) ≤ max (2 * β + 1) 0 / 2 := by
-    have hle : (2 * β + 1) / ((1 + ε) + 1) ≤ max (2 * β + 1) 0 / ((1 + ε) + 1) :=
+  have hb2 : (2 * β + 1) / (t + 1) ≤ max (2 * β + 1) 0 / 2 := by
+    have hle : (2 * β + 1) / (t + 1) ≤ max (2 * β + 1) 0 / (t + 1) :=
       div_le_div_of_nonneg_right (le_max_left _ _) (by linarith)
-    have hden : max (2 * β + 1) 0 / ((1 + ε) + 1) ≤ max (2 * β + 1) 0 / 2 := by
+    have hden : max (2 * β + 1) 0 / (t + 1) ≤ max (2 * β + 1) 0 / 2 := by
       by_cases h0 : max (2 * β + 1) 0 = 0
       · simp [h0]
       · have hpos : 0 < max (2 * β + 1) 0 := lt_of_le_of_ne (le_max_right _ _) (Ne.symm h0)
         exact div_le_div_of_nonneg_left (le_of_lt hpos) (by norm_num) (le_of_lt htp1)
     exact le_trans hle hden
-  have hb3 : 2 * c ^ 2 * (1 + ε) / (c ^ 2 * (1 + ε) ^ 2 - χ) ≤ 4 * c ^ 2 / (c ^ 2 - χ) := by
-    have hnum : 2 * c ^ 2 * (1 + ε) ≤ 4 * c ^ 2 := by nlinarith [sq_pos_of_pos hc]
+  have hb3 : 2 * c ^ 2 * t / (c ^ 2 * t ^ 2 - χ) ≤ 4 * c ^ 2 / (c ^ 2 - χ) := by
+    have hnum : 2 * c ^ 2 * t ≤ 4 * c ^ 2 := by nlinarith [sq_pos_of_pos hc]
     calc
-      2 * c ^ 2 * (1 + ε) / (c ^ 2 * (1 + ε) ^ 2 - χ)
-          ≤ 4 * c ^ 2 / (c ^ 2 * (1 + ε) ^ 2 - χ) :=
+      2 * c ^ 2 * t / (c ^ 2 * t ^ 2 - χ)
+          ≤ 4 * c ^ 2 / (c ^ 2 * t ^ 2 - χ) :=
             div_le_div_of_nonneg_right hnum (le_of_lt hQ_pos)
       _ ≤ 4 * c ^ 2 / (c ^ 2 - χ) :=
             div_le_div_of_nonneg_left (by positivity) hΔ (le_of_lt hQ_ge)
@@ -308,9 +313,9 @@ theorem jacobi_2x2_quadratic_bound {D δ₀ r₀ x y : ℝ} (hD : 0 < D) :
     rw [hcomp]
     positivity
 
-/-! ## Part 2: 5-Parameter General Heun Euler–Liouville & Darboux–Lamé / Whittaker–Hill -/
+/-! ## Part 2: 6-Parameter General Heun Euler–Liouville & Darboux–Lamé / Whittaker–Hill -/
 
-/-- **Theorem 1.2a (5-Parameter General Heun Euler–Liouville 4-Term Identity):**
+/-- **Theorem 1.2a (6-Parameter General Heun Euler–Liouville 4-Term Identity):**
 Under Fuchs' relation `ε = α + β - γ - δ + 1` and oscillatory exponents `α - β = 2 i μ`
 (`α β = (α + β)^2 / 4 + μ^2`), `x^2 P_Heun(x) - 1/4` equals
 `μ^2 + (B₁ + 2 A₁)/(x - 1) + A₁/(x - 1)^2 + (a^2 B_a + 2 a A_a)/(x - a) + a^2 A_a/(x - a)^2`. -/
@@ -907,12 +912,12 @@ example :
   ⟨jacobi_P_eq_split (by norm_num),
    jacobi_stage1_log_deriv_pos (by norm_num) (by norm_num) (by norm_num) (Or.inl (by norm_num)) (by norm_num)⟩
 
-/-- Witness 2 (Theorem 1.1): Sharp `α = -3/4 < -1/2` obstruction at `c = 10, χ = 10` (`Δ = 90 > 0`). -/
+/-- Witness 2 (Theorem 6(2)): Sharp `α = -3/4 < -1/2` obstruction on `(1, 1 + ε]` at `c = 10, χ = 10` (`Δ = 90 > 0`). -/
 example :
-    ∃ t : ℝ, 1 < t ∧
+    ∃ ε : ℝ, 0 < ε ∧ ∀ t ∈ Set.Ioc (1 : ℝ) (1 + ε),
       (2 * (-3 / 4 : ℝ) + 1) / (t - 1) + (2 * (0 : ℝ) + 1) / (t + 1) +
         2 * (10 : ℝ) ^ 2 * t / ((10 : ℝ) ^ 2 * t ^ 2 - 10) < 0 :=
-  jacobi_stage1_alpha_obstruction (by norm_num) (by norm_num) (by norm_num)
+  jacobi_stage1_log_deriv_neg_near_one (by norm_num) (by norm_num) (by norm_num)
 
 /-- Witness 3 (Theorem 1.2): Whittaker–Hill non-monotone split `(a = 30, b = 2, c = 2)` (`Λ = 14 > 0`). -/
 example :

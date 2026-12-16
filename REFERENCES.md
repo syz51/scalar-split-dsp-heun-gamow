@@ -1,6 +1,6 @@
 # Primary-Source Verification and Prior-Art Log
 
-Every bibliographic entry cited in [`paper/references.bib`](paper/references.bib) was verified against published journal metadata (Crossref DOI / OpenAlex) or primary arXiv/Zenodo full texts prior to manuscript freeze (audit date: December 8, 2026). No citation was generated from memory.
+Every bibliographic entry cited in [`paper/references.bib`](paper/references.bib) was verified against published journal metadata (Crossref DOI / OpenAlex) or primary arXiv/Zenodo full texts prior to manuscript freeze (audit updated: December 16, 2026). No citation was generated from memory.
 
 ## 1. Directly Inspected Primary Sources (Equations and Theorems Checked)
 
@@ -16,15 +16,16 @@ Every bibliographic entry cited in [`paper/references.bib`](paper/references.bib
 ## 2. Classical Textbooks and Foundational Articles
 
 - `Fuchs1866` (*J. Reine Angew. Math.* **66**, 121–160, `10.1515/crll.1866.66.121`): classical regular-singular-point Frobenius asymptotic behavior at infinity for Fuchsian ODEs.
+- `Langer1935` (*Trans. Amer. Math. Soc.* **37** (1935), no. 3, 397–416, `10.1090/S0002-9947-1935-1501793-7`): foundational Bessel-function comparison transformation near a singular point.
 - `SlepianPollak1961` (*Bell System Tech. J.* **40**, 43–63), `LandauPollak1961` (*Bell System Tech. J.* **40**, 65–84), `Slepian1964` (*Bell System Tech. J.* **43**, 3009–3057): foundational PSWF and multi-dimensional GPSWF differential equations.
 - `Szego1975` (*Orthogonal Polynomials*, 4th ed., AMS Colloq. Publ. 23, Theorem 7.31.1): classical Sonin–Pólya theorem.
 - `Ronveaux1995` (*Heun's Differential Equations*, Oxford Univ. Press): Confluent and General Heun classification, singularity structure, and two-center Coulomb $`H_2^+`$ reduction.
-- `Olver1997` (*Asymptotics and Special Functions*, AKP Classics): Liouville–Green and turning-point comparison theory.
+- `Olver1997` (*Asymptotics and Special Functions*, AKP Classics, Chapter 12): Liouville–Green and singular/turning-point Bessel comparison theory.
 - `XiaoRokhlinYarvin2001` (*Inverse Problems* **17**, 805–838) and `OsipovRokhlinXiao2013` (Springer AMS 187): modern PSWF analytic and computational theory.
 
 ## 3. Three-Channel Prior-Art Audit and Archival Companion
 
-A three-channel search across arXiv (`math.CA`, `math.AP`, `math.NA`, `math-ph`), OpenAlex forward citations, and the Zenodo API through December 8, 2026 confirmed **zero supersession** of our main theorems. Three complementary late-2026 Zenodo preprints are differentiated in Section 1 of the manuscript:
+A three-channel search across arXiv (`math.CA`, `math.AP`, `math.NA`, `math-ph`), OpenAlex forward citations, and the Zenodo API through December 16, 2026 confirmed **zero supersession** of our main theorems. Three complementary late-2026 Zenodo preprints are differentiated in Section 1 of the manuscript:
 
 1. `Mori2026` (`10.5281/zenodo.23092453`, Oct 2026): integrated $`L^2`$ exterior-mass bound for deep bulk 1D PSWF modes ($`0 \le n \le 4`$, $`c \ge 10\pi`$) whose elliptic factor diverges as $`\chi_n \to c^2`$.
 2. `Eriksson2026` (`10.5281/zenodo.24671535`, Nov 2026): classical Sonin–Pólya bounds for degree $n$ Legendre polynomials on $(-1, 1)$.

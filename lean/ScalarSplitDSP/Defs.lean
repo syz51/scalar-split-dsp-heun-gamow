@@ -87,7 +87,7 @@ def SolvesConfluentHeunODE (c χ γ κ : ℝ) (ψ : ℝ → ℝ) : Prop :=
       (t ^ 2 - 1) * derivWithin (derivWithin ψ (Set.Ici 1)) (Set.Ici 1) t +
         2 * t * derivWithin ψ (Set.Ici 1) t + heunQ c χ γ κ t * ψ t = 0
 
-/-! ## 3. Asymmetric Jacobi GPSWFs & Five-Parameter General Heun Equations -/
+/-! ## 3. Asymmetric Jacobi GPSWFs & Six-Parameter General Heun Equations -/
 
 /-- Shifted Jacobi turning-point coefficient `Δ_{α,β} = c^2 - χ - (α + 1)(β + 1)/2`. -/
 noncomputable def jacobiDeltaAB (c χ α β : ℝ) : ℝ :=
@@ -126,7 +126,7 @@ noncomputable def jacobiSDSPConst (c χ α β t₀ : ℝ) : ℝ :=
   let lam0 : ℝ := D0 + (δ0 + Real.sqrt (δ0 ^ 2 + r0 ^ 2 * D0)) / 2
   Real.sqrt (p0 * lam0 / (jacobiPplus c χ α β t₀ + c ^ 2))
 
-/-- A `C²([x₀, ∞))` solution `u` of the 5-parameter General Heun ODE on `[x₀, ∞)` (`x₀ > a > 1`)
+/-- A `C²([x₀, ∞))` solution `u` of the 6-parameter General Heun ODE on `[x₀, ∞)` (`x₀ > a > 1`)
 with Fuchs' relation `ε = apb - γ - δ + 1` and oscillatory exponents `α β = apb^2 / 4 + μ^2`. -/
 def SolvesGeneralHeunODE (a q apb μ γ δ x₀ : ℝ) (u : ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 2 u (Set.Ici x₀) ∧

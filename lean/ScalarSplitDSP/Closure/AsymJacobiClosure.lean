@@ -21,7 +21,7 @@ import ScalarSplitDSP.Closure.ScalarConfluentHeunClosure
 
 import ScalarSplitDSP.Defs
 /-!
-# End-to-End C² ODE Closure for Asymmetric Jacobi GPSWFs (Theorem 5)
+# End-to-End C² ODE Closure for Asymmetric Jacobi GPSWFs (Theorem 6)
 
 Proves the Asymmetric Jacobi GPSWF exterior-decay theorem end-to-end from `ContDiffOn ℝ 2`, establishing
 the full `ContDiffOn ℝ 2` ODE exterior-decay theorem for Asymmetric Jacobi GPSWFs directly from
@@ -144,6 +144,130 @@ theorem jacobi_stage1_E0_le {c χ α β : ℝ} {φ : ℝ → ℝ}
   refine ge_of_tendsto hE0_lim ?_
   filter_upwards [Ioo_mem_nhdsGT hx] with s hs
   exact hanti hs.1 hx (le_of_lt hs.2)
+
+/-- **Theorem 6(2) (Sharp Bulk `α < -1/2` Stage-1 Obstruction — Uniform on `(1, 1 + ε]` and `E₀'(t) > 0`):**
+For any `c > 0`, `Δ = c^2 - χ > 0`, and `α < -1/2`:
+1. There exists `ε > 0` such that the Stage-1 logarithmic weight derivative
+   `L(t) = (2α + 1)/(t - 1) + (2β + 1)/(t + 1) + 2 c^2 t / (c^2 t^2 - χ)` is strictly negative
+   for **every** `t ∈ (1, 1 + ε]`.
+2. In particular, whenever `-1 < α` and `φ` is any `C²([1, ∞))` solution of the asymmetric Jacobi
+   GPSWF ODE with `φ(1) ≠ 0`, there exists `δ > 0` such that on the entire interval `(1, 1 + δ]`,
+   the Stage-1 energy `E₀(t) = φ(t)^2 + ((t^2 - 1)/(c^2 t^2 - χ)) φ'(t)^2` has strictly positive
+   derivative `E₀'(t) > 0` and obeys `φ(1)^2 < E₀(t)`, strictly violating Stage-1 monotonicity. -/
+theorem jacobi_stage1_alpha_obstruction {c χ α β : ℝ}
+    (hc : 0 < c) (hΔ : 0 < c ^ 2 - χ) (hα : α < -1 / 2) :
+    (∃ ε : ℝ, 0 < ε ∧ ∀ t ∈ Set.Ioc (1 : ℝ) (1 + ε),
+      (2 * α + 1) / (t - 1) + (2 * β + 1) / (t + 1) + 2 * c ^ 2 * t / (c ^ 2 * t ^ 2 - χ) < 0) ∧
+    (∀ {φ : ℝ → ℝ}, -1 < α → φ 1 ≠ 0 → SolvesAsymJacobiODE c χ α β φ →
+      let φ' : ℝ → ℝ := derivWithin φ (Set.Ici 1)
+      let E0 : ℝ → ℝ := fun x => (φ x) ^ 2 + (x ^ 2 - 1) / (c ^ 2 * x ^ 2 - χ) * (φ' x) ^ 2
+      ∃ δ : ℝ, 0 < δ ∧ ∀ t ∈ Set.Ioc (1 : ℝ) (1 + δ),
+        (∃ d : ℝ, HasDerivAt E0 d t ∧ 0 < d) ∧ (φ 1) ^ 2 < E0 t) := by
+  have hneg_all := jacobi_stage1_log_deriv_neg_near_one (c := c) (χ := χ) (α := α) (β := β) hc hΔ hα
+  refine ⟨hneg_all, ?_⟩
+  intro φ _hα_gt hφ1 hsol φ' E0
+  obtain ⟨ε, hε_pos, hL_neg⟩ := hneg_all
+  have ⟨hφ_cont, hφ'_cont, _, _, hderiv_gt⟩ := contDiffOn_Ici_two_props hsol.1
+  have hreg : 2 * (α + 1) * φ' 1 + (c ^ 2 - χ) * φ 1 = 0 := by
+    have h1 := hsol.2 1 (Set.mem_Ici.mpr le_rfl)
+    norm_num at h1
+    linarith
+  have hφ'1_ne : φ' 1 ≠ 0 := by
+    intro h0
+    rw [h0, mul_zero, zero_add] at hreg
+    exact (mul_ne_zero (ne_of_gt hΔ) hφ1) hreg
+  have hsub_nhds : 𝓝[>] (1 : ℝ) ≤ 𝓝[Set.Ici 1] 1 := nhdsWithin_mono 1 Ioi_subset_Ici_self
+  have hφ_lim : Tendsto φ (𝓝[>] (1 : ℝ)) (𝓝 (φ 1)) :=
+    (hφ_cont 1 (Set.mem_Ici.mpr le_rfl)).mono_left hsub_nhds
+  have hφ'_lim : Tendsto φ' (𝓝[>] (1 : ℝ)) (𝓝 (φ' 1)) :=
+    (hφ'_cont 1 (Set.mem_Ici.mpr le_rfl)).mono_left hsub_nhds
+  have hφ'_ne_ev : ∀ᶠ t in 𝓝[>] (1 : ℝ), φ' t ≠ 0 :=
+    hφ'_lim.eventually_ne hφ'1_ne
+  rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hφ'_ne_ev
+  obtain ⟨δ₁, hδ₁_pos, hδ₁_ne⟩ := hφ'_ne_ev
+  set δ : ℝ := min ε (δ₁ / 2)
+  have hδ_pos : 0 < δ := lt_min hε_pos (half_pos hδ₁_pos)
+  have hE0_d : ∀ x ∈ Set.Ioc (1 : ℝ) (1 + δ), ∃ d : ℝ, HasDerivAt E0 d x ∧ 0 < d := by
+    intro x hx
+    have hx1 : 1 < x := hx.1
+    have hx_le_ε : x ≤ 1 + ε := le_trans hx.2 (by linarith [min_le_left ε (δ₁ / 2)])
+    have hx_lt_δ₁ : dist x 1 < δ₁ := by
+      rw [Real.dist_eq, abs_of_pos (by linarith)]
+      linarith [hx.2, min_le_right ε (δ₁ / 2)]
+    have hφ'x_ne : φ' x ≠ 0 := hδ₁_ne hx_lt_δ₁ hx1
+    have hQ_pos : 0 < c ^ 2 * x ^ 2 - χ := by
+      have hx2 : 1 < x ^ 2 := by nlinarith
+      nlinarith [sq_pos_of_pos hc]
+    have hu_pos : 0 < x ^ 2 - 1 := by nlinarith
+    have ⟨hφx, hφ'x⟩ := hderiv_gt x hx1
+    have hode_x := hsol.2 x (le_of_lt hx1)
+    have hφ''_eq : derivWithin φ' (Set.Ici 1) x =
+        -(((α + 1) * (x + 1) + (β + 1) * (x - 1)) * φ' x + (c ^ 2 * x ^ 2 - χ) * φ x) /
+          (x ^ 2 - 1) := by
+      rw [eq_div_iff (ne_of_gt hu_pos)]
+      linarith
+    have hu_d : HasDerivAt (fun s : ℝ => s ^ 2 - 1) (2 * x) x := by
+      simpa using (hasDerivAt_pow 2 x).sub_const (1 : ℝ)
+    have hQ_d : HasDerivAt (fun s : ℝ => c ^ 2 * s ^ 2 - χ) (c ^ 2 * (2 * x)) x := by
+      simpa using ((hasDerivAt_pow 2 x).const_mul (c ^ 2)).sub_const χ
+    have hfrac_d := hu_d.fun_div hQ_d (ne_of_gt hQ_pos)
+    have hE_d := (hφx.fun_pow 2).fun_add (hfrac_d.fun_mul (hφ'x.fun_pow 2))
+    let logd : ℝ := (2 * α + 1) / (x - 1) + (2 * β + 1) / (x + 1) +
+      2 * c ^ 2 * x / (c ^ 2 * x ^ 2 - χ)
+    have hlogd_neg : logd < 0 := hL_neg x ⟨hx1, hx_le_ε⟩
+    refine ⟨-((x ^ 2 - 1) / (c ^ 2 * x ^ 2 - χ) * logd * (φ' x) ^ 2), ?_, ?_⟩
+    · refine hE_d.congr_deriv ?_
+      dsimp only [φ', logd] at hφ''_eq ⊢
+      rw [hφ''_eq]
+      have hxm : x - 1 ≠ 0 := by linarith
+      have hxp : x + 1 ≠ 0 := by linarith
+      have hQ_ne : c ^ 2 * x ^ 2 - χ ≠ 0 := ne_of_gt hQ_pos
+      simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one]
+      have halg : ∀ (Q p p' : ℝ), Q ≠ 0 →
+          2 * p * p' +
+            ((2 * x * Q - ((x - 1) * (x + 1)) * (c ^ 2 * (2 * x))) / Q ^ 2 * p' ^ 2 +
+              ((x - 1) * (x + 1)) / Q *
+                (2 * p' * (-(((α + 1) * (x + 1) + (β + 1) * (x - 1)) * p' + Q * p) / ((x - 1) * (x + 1))))) =
+          -(((x - 1) * (x + 1)) / Q *
+            ((2 * α + 1) / (x - 1) + (2 * β + 1) / (x + 1) + 2 * c ^ 2 * x / Q) * p' ^ 2) := by
+        intro Q p p' hQ
+        field_simp [hQ, hxm, hxp]
+        ring
+      have hfac : x ^ 2 - 1 = (x - 1) * (x + 1) := by ring
+      rw [hfac]
+      exact halg (c ^ 2 * x ^ 2 - χ) (φ x) (derivWithin φ (Set.Ici 1) x) hQ_ne
+    · have hpos1 : 0 < (x ^ 2 - 1) / (c ^ 2 * x ^ 2 - χ) := div_pos hu_pos hQ_pos
+      have hpos2 : 0 < -logd := by linarith
+      have hpos3 : 0 < (φ' x) ^ 2 := sq_pos_of_ne_zero hφ'x_ne
+      have hprod : 0 < (x ^ 2 - 1) / (c ^ 2 * x ^ 2 - χ) * (-logd) * (φ' x) ^ 2 := by positivity
+      linarith
+  have hstrict : StrictMonoOn E0 (Set.Ioc (1 : ℝ) (1 + δ)) := by
+    refine strictMonoOn_of_deriv_pos (convex_Ioc 1 (1 + δ)) ?_ ?_
+    · intro x hx; obtain ⟨_, hd, _⟩ := hE0_d x hx; exact hd.continuousAt.continuousWithinAt
+    · intro x hx
+      have hx' : x ∈ Set.Ioc (1 : ℝ) (1 + δ) := interior_subset hx
+      obtain ⟨d, hd, hpos⟩ := hE0_d x hx'
+      rw [hd.deriv]; exact hpos
+  have hid_lim : Tendsto (fun t : ℝ => t) (𝓝[>] (1 : ℝ)) (𝓝 1) :=
+    tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
+  have hQ_lim : Tendsto (fun t : ℝ => c ^ 2 * t ^ 2 - χ) (𝓝[>] (1 : ℝ)) (𝓝 (c ^ 2 - χ)) := by
+    simpa using ((hid_lim.pow 2).const_mul (c ^ 2)).sub_const χ
+  have hu_lim : Tendsto (fun t : ℝ => t ^ 2 - 1) (𝓝[>] (1 : ℝ)) (𝓝 0) := by
+    simpa using (hid_lim.pow 2).sub_const 1
+  have hE0_lim : Tendsto E0 (𝓝[>] (1 : ℝ)) (𝓝 ((φ 1) ^ 2)) := by
+    have hterm : Tendsto (fun t : ℝ => (t ^ 2 - 1) / (c ^ 2 * t ^ 2 - χ) * (φ' t) ^ 2)
+        (𝓝[>] (1 : ℝ)) (𝓝 0) := by
+      simpa using (hu_lim.div hQ_lim (ne_of_gt hΔ)).mul (hφ'_lim.pow 2)
+    simpa [E0] using (hφ_lim.pow 2).add hterm
+  refine ⟨δ, hδ_pos, fun t ht => ⟨hE0_d t ht, ?_⟩⟩
+  let m : ℝ := (1 + t) / 2
+  have hm_mem : m ∈ Set.Ioc (1 : ℝ) (1 + δ) := ⟨by dsimp only [m]; linarith [ht.1], by dsimp only [m]; linarith [ht.1, ht.2]⟩
+  have hm_lt_t : m < t := by dsimp only [m]; linarith [ht.1]
+  have hle_m : (φ 1) ^ 2 ≤ E0 m := by
+    refine le_of_tendsto hE0_lim ?_
+    filter_upwards [Ioo_mem_nhdsGT (by dsimp only [m]; linarith [ht.1] : (1 : ℝ) < m)] with s hs
+    exact le_of_lt (hstrict ⟨hs.1, le_trans (le_of_lt hs.2) hm_mem.2⟩ hm_mem hs.2)
+  exact lt_of_le_of_lt hle_m (hstrict hm_mem ht hm_lt_t)
 
 /-- **Theorem 2.1 (End-to-End `C²` Asymmetric Jacobi GPSWF Exterior Decay):**
 For ANY `C²([1, ∞))` solution `φ` of the Asymmetric Jacobi GPSWF equation (`c > 0`, `Δ = c^2 - χ ≥ 0`,
