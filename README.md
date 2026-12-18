@@ -2,9 +2,10 @@
 
 [![Verification](https://github.com/syz51/scalar-split-dsp-heun-gamow/actions/workflows/verify.yml/badge.svg)](https://github.com/syz51/scalar-split-dsp-heun-gamow/actions/workflows/verify.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24945381.svg)](https://doi.org/10.5281/zenodo.24945381)
+[![Hexagon](https://img.shields.io/badge/Hexagon-2612.03112-0969da.svg)](https://hexagonmath.org/2612.03112)
 [![License: MIT / CC-BY-4.0](https://img.shields.io/badge/License-MIT%20%2F%20CC--BY--4.0-blue.svg)](LICENSE)
 
-**[Read the Paper (PDF)](paper/scalar-split-dsp-heun-gamow.pdf)** · **[Zenodo Preprint (`v1.1.0`)](https://doi.org/10.5281/zenodo.24945381)** · [Yizhe Sun](https://orcid.org/0009-0005-6505-5461) (2026)
+**[Read the Paper (PDF)](paper/scalar-split-dsp-heun-gamow.pdf)** · **Hexagon:** [hexagon:2612.03112](https://hexagonmath.org/2612.03112) · **[Zenodo Preprint (`v1.1.0`)](https://doi.org/10.5281/zenodo.24945381)** · [Yizhe Sun](https://orcid.org/0009-0005-6505-5461) (2026)
 
 This repository contains the LaTeX source, end-to-end Mathlib-closed Lean 4 formalization (`leanprover/lean4:v4.36.0`, verified across five independent Lean kernels in three languages — start with [`lean/Headline.lean`](lean/Headline.lean) or [`lean/StatementScalar.lean`](lean/StatementScalar.lean) / [`lean/StatementGamow.lean`](lean/StatementGamow.lean)), and 60-digit FLINT / SymPy verification suite.
 
